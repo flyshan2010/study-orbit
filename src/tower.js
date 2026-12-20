@@ -1,11 +1,11 @@
-/* ---------- 百鍊之塔（P3 SPEC §5、§13）：國語・字詞階／數學・算力階／社會・常識階，一層 10 題快答 ----------
+/* ---------- 百鍊之塔（P3 SPEC §5、§13）：國語・字詞階／數學・算力階／社會・常識階／校本・成語階，一層 10 題快答 ----------
    出題、判對錯、過層、金階、開放一律呼叫 rules.mjs（towerFloor／towerPool／towerFloorBank／towerResult／towerOpen…；代理用同一支，U83）。
    不倒數、只顯示用時（正數計時）；用時只和自己的最佳紀錄比、不上排行榜。2 秒銀燈規則不適用：
    改成連續 3 題 1 秒內作答就提醒「看清楚再答」（只提醒、不扣分、不擋）。
    登入後一層打完送（排進該階題本的上傳佇列）：數學 ["t","ma",層,種子,10 個選項字串,用時秒,快答次數]；
    國社 ["t",階,層,種子,10 個原始字母,用時秒,快答次數,10 個題目 key]（代理 v2.29 靠題號＋原始字母判）。試玩只記在這個分頁。 */
 const TOWER_ON=true; /* 退路（§9）：false＝塔入口全部關閉，塔紀錄獨立一格、不影響島嶼存檔 */
-const TOWER_STAIRS=['ch','ma','so']; /* 退路（§13.8）：拿掉某階＝藏分頁，存檔不動 */
+const TOWER_STAIRS=['ch','ma','so','xb']; /* 退路（§13.8）：拿掉某階＝藏分頁，存檔不動；xb＝校本・成語階（FQ 線 2026-12-20） */
 const fmtSec=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const TWR={
   _pool:{},
@@ -32,14 +32,14 @@ const TWR={
   save(st,rec){if(APP.me){LS.set(this.key(st),rec);return}try{sessionStorage.setItem(this.key(st),JSON.stringify(rec))}catch(e){}},
   top(st){return this.rec(st)[0]||0},
   passed(st){const rec=this.rec(st);return this.floors(st).filter(f=>(rec[f]||0)>0).length},
-  /* 皇城第二環：三階過層數合計／三階可用層數 */
+  /* 皇城第二環：各階過層數合計／各階可用層數 */
   sum(){let p=0,n=0;this.stairs().forEach(st=>{p+=this.passed(st);n+=this.floors(st).length});return{p,n}},
   /* 皇城建議用（最近玩的那一階）：下一個可挑戰、還沒過的層；全部過了 f＝0 */
   next(){const st=this.cur(),rec=this.rec(st),fl=this.floors(st),nm=this.names(st);
     const f=fl.find(x=>!(rec[x]>0)&&towerOpen(st,rec,x,fl))||0;
     return{st,f,name:f?nm[f-1]||'':'',best:f?rec[f]||0:0,all:fl.length>0&&!f&&fl.every(x=>rec[x]>0),n:fl.length}}};
 
-/* ---------- 側欄：三階分頁＋各層 ---------- */
+/* ---------- 側欄：各階分頁＋各層 ---------- */
 function pTower(){if(!TWR.on()){panel.innerHTML='<h2>🗼 百鍊之塔</h2><p class="mut">百鍊之塔暫時關閉。</p>';return}
   const st=TWR.cur(),ss=TWR.stairs(),rec=TWR.rec(st),fl=TWR.floors(st),nm=TWR.names(st),li=[];
   for(let f=nm.length;f>=1;f--){const ok=fl.includes(f),done=(rec[f]||0)>0,open=ok&&towerOpen(st,rec,f,fl),b=rec[f]||0;

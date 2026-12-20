@@ -39,8 +39,11 @@ function saveMid(pend){if(MODE==='round')APP.midSet(LV,midOf(LV.key,PL,st.n,st.r
 function nextQ(){if(st.n>=PL.length)return result();st.it=PL[st.n];st.q=st.it.q;st.re=false;st.wrong=[];st.wrongSlots=null;drawQ()}
 const slotOf=()=>st.it.slots[0];
 const levelTag=()=>{const s=LV.slots[slotOf()-1]||'';return s?s+'題':''};
-/* 共用素材：圖表由 chart.mjs 依 JSON 畫（P1 SPEC §3.6.1；圖表單題沒有題組也有圖）；畫不出來才退回顯示原文 */
+/* 共用素材：圖表由 chart.mjs 依 JSON 畫（P1 SPEC §3.6.1；圖表單題沒有題組也有圖）；畫不出來才退回顯示原文。
+   圖片（看圖題，FQ 線範本 v3）：題目只存檔名，圖在公開教材庫 lessons/study-orbit/<題本代碼>/；載不出來就說一聲，題目照樣能答 */
+function imgSrc(q){const b=(DATA.index.books||[]).find(x=>String(q.level).startsWith(x.code+'-'));return IMG_BASE+(b?b.code:'')+'/'+encodeURIComponent(String(q.material).trim())}
 function material(q){if(!q.material)return'';
+  if(q.materialType==='圖片')return`<div class="mat picmat"><img src="${esc(imgSrc(q))}" alt="看圖題的插圖" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'picerr',textContent:'圖片載不出來，可以先看選項作答，或請老師幫忙。'}))"></div>`;
   if(q.materialType==='圖表'){let d=null;try{d=JSON.parse(q.material)}catch(e){}const h=drawChart(d);if(h)return`<div class="mat chartmat">${h}</div>`}
   return`<div class="mat">${esc(q.material).replace(/\n/g,'<br>')}</div>`}
 function head(){const lit=st.res.filter(r=>r&&r!=='dark').length,cur=st.it.slots;
@@ -58,10 +61,12 @@ function drawQ(){const q=st.q,s=st.it.slots;lock=false;st.sel=-1;st.pairs={};st.
    <div class="guide"><div class="owl" id="owl">${OWL}</div><div class="say2" id="say">${say}</div></div>
    <div class="qf"><button class="ghost" id="hb" data-act="hint">💡 查看提示（1／3）</button><button class="big" id="gobtn" data-act="confirm" disabled>確認答案</button></div></div>`}
 /* 題目本體：有共用素材（閱讀題組、圖表）時包成兩欄，寬螢幕文章在左、題目在右 */
-function body(q){const main=`<p class="q">${esc(q.stem)}</p><p class="why" id="why" hidden></p>${q.type==='配合'?matchHTML(q):choiceHTML(q)}`,m=material(q);
+function body(q){const main=`<p class="q">${esc(q.stem)}</p><p class="why" id="why" hidden></p>${q.type==='配合'?matchHTML(q):q.type==='是非'?tfHTML():choiceHTML(q)}`,m=material(q);
   return m?`<div class="qbody">${m}<div class="qmain">${main}</div></div>`:main}
 function choiceHTML(q){const long=q.options.some(o=>[...String(o)].length>9);
   return`<div class="opts${long?' long':''}">${q.options.map((x,i)=>`<button class="gopt" data-i="${i}"><span class="k">${LETTER[i]}</span><span>${esc(x)}</span></button>`).join('')}</div>`}
+/* 是非題（FQ 線範本 v3）：照測驗卷，○＝對、×＝錯兩個大按鈕；按鈕代表的答案用 optKey（○／×） */
+function tfHTML(){return`<div class="opts tf">${TF_KEYS.map((x,i)=>`<button class="gopt tfo" data-i="${i}" aria-label="${i?'錯（×）':'對（○）'}"><span class="tfk">${x}</span><span class="tft">${i?'錯':'對'}</span></button>`).join('')}</div>`}
 function matchHTML(q){return`<div class="match" id="match"><div class="mcol">${q.left.map((x,i)=>`<button class="ml" data-l="${i+1}"><span class="k">${i+1}</span><span>${esc(x)}</span><b class="to"></b></button>`).join('')}</div>
    <div class="mcol">${q.right.map((x,i)=>`<button class="mr" data-r="${LETTER[i]}"><span class="k">${LETTER[i]}</span><span>${esc(x)}</span></button>`).join('')}</div></div>
    <p class="mhelp">先點左邊一項，再點右邊和它配對的那一項；點已配好的左邊項目可以重配。</p>`}
@@ -78,7 +83,8 @@ function hint(){const q=st.q;if(lock||st.hint>=3)return;st.hint++;
   if(st.hint===3){if(q.type==='配合'){const ans=parsePairs(q.answer),k=Object.keys(ans).find(k=>st.pairs[k]!==ans[k]);
       if(k){for(const x in st.pairs)if(st.pairs[x]===ans[k])delete st.pairs[x];st.pairs[k]=ans[k];const b=S.querySelector(`.ml[data-l="${k}"]`);b.classList.add('fixed');b.disabled=true;if(st.pl===k)st.pl=null;drawPairs()}
       t='我幫你連好一對了。'}
-    else{const bs=[...S.querySelectorAll('.gopt')],w=bs.filter((b,i)=>LETTER[i]!==String(q.answer).toUpperCase()&&i!==st.sel&&!b.disabled);if(w[0]){w[0].classList.add('gone');w[0].disabled=true}t='我幫你拿掉一個不對的答案了。'}}
+    else if(q.type==='是非')t='再讀一次：這句話和成語真正的意思（或兩個成語的意思）一樣嗎？有一個字不對就是 ×。'; /* 只有兩個選項，不拿掉答案 */
+    else{const bs=[...S.querySelectorAll('.gopt')],w=bs.filter((b,i)=>optKey(q,i)!==String(q.answer).trim().toUpperCase()&&i!==st.sel&&!b.disabled);if(w[0]){w[0].classList.add('gone');w[0].disabled=true}t='我幫你拿掉一個不對的答案了。'}}
   $('#say').textContent='💡 '+(t||'再讀一次題目，找關鍵字。');const hb=$('#hb');if(st.hint<3)hb.textContent=`💡 查看提示（${st.hint+1}／3）`;else{hb.textContent='提示用完了';hb.disabled=true}}
 function pick(i){const bs=S.querySelectorAll('.gopt');if(lock||!bs[i]||bs[i].disabled)return;sfx('tap');st.sel=i;bs.forEach((b,k)=>b.classList.toggle('sel',k===i));$('#gobtn').disabled=false}
 
@@ -92,7 +98,7 @@ function confirm(){if(MODE==='card')return cardConfirm();const q=st.q;if(lock)re
   if(q.type==='配合'){if(Object.keys(st.pairs).length<q.left.length)return}else if(st.sel<0)return;
   lock=true;$('#hb').disabled=true;const sec=secs(),nth=st.re?2:1,hints=st.hint;
   if(q.type==='配合')return confirmMatch(q,sec,nth,hints);
-  const letter=LETTER[st.sel],ok=judgeChoice(q,letter),bs=S.querySelectorAll('.gopt'),slot=slotOf();
+  const letter=optKey(q,st.sel),ok=judgeChoice(q,letter),bs=S.querySelectorAll('.gopt'),slot=slotOf();
   bs.forEach(b=>{b.disabled=true;b.classList.remove('sel')});
   APP.answer(LV,slot,q,letter,hints,sec,nth,ok?[]:cardsFor(q,letter));
   if(ok){bs[st.sel].classList.add('ok');sfx('ok');$('#owl').classList.add('hop');
@@ -103,7 +109,7 @@ function confirm(){if(MODE==='card')return cardConfirm();const q=st.q;if(lock)re
     saveMid();toNext()}
   else{bs[st.sel].classList.add('no');sfx('no');$('#owl').classList.add('tilt');bump('dark');
     if(!st.re){st.wrong=cardsFor(q,letter);saveMid([slot]);$('#say').textContent=st.wrong.length?'差一點！我有一張秘笈卡要送你。':'差一點！換一題同類的再試一次。';setTimeout(()=>giveCards(st.wrong),800)}
-    else{setLight(slot,'dark');saveMid();bs.forEach((b,k)=>LETTER[k]===String(q.answer).toUpperCase()&&b.classList.add('ok'));showWhy(q);
+    else{setLight(slot,'dark');saveMid();bs.forEach((b,k)=>optKey(q,k)===String(q.answer).trim().toUpperCase()&&b.classList.add('ok'));showWhy(q);
       $('#say').textContent='沒關係，這盞燈先留著，之後再回來點亮它。';toNext()}}}
 
 /* 配合題：一對一盞燈；第一次配錯的那幾對發卡、再挑戰換另一組配合題，只算原本配錯的那幾對 */
@@ -156,8 +162,8 @@ function openCard(c){CARD=c;MODE='card';lock=false;LV={crumb:'皇城・複習卡
 function cardConfirm(){const q=st.q;if(lock)return;let ok,opt;
   if(q.type==='配合'){if(Object.keys(st.pairs).length<q.left.length)return;const r=judgeMatch(q,st.pairs);ok=r.every(Boolean);opt=pairsStr(st.pairs);
     S.querySelectorAll('.ml').forEach(b=>b.classList.add(r[b.dataset.l-1]?'ok':'no'))}
-  else{if(st.sel<0)return;opt=LETTER[st.sel];ok=judgeChoice(q,opt);const bs=S.querySelectorAll('.gopt');bs.forEach(b=>{b.disabled=true;b.classList.remove('sel')});
-    bs[st.sel].classList.add(ok?'ok':'no');if(!ok)bs.forEach((b,k)=>LETTER[k]===String(q.answer).toUpperCase()&&b.classList.add('ok'))}
+  else{if(st.sel<0)return;opt=optKey(q,st.sel);ok=judgeChoice(q,opt);const bs=S.querySelectorAll('.gopt');bs.forEach(b=>{b.disabled=true;b.classList.remove('sel')});
+    bs[st.sel].classList.add(ok?'ok':'no');if(!ok)bs.forEach((b,k)=>optKey(q,k)===String(q.answer).trim().toUpperCase()&&b.classList.add('ok'))}
   lock=true;$('#hb').disabled=true;S.querySelectorAll('.ml,.mr').forEach(b=>b.disabled=true);
   const now=APP.cardResult(CARD,q,opt,secs(),ok);sfx(ok?'ok':'no');showWhy(q);
   $('#say').textContent=ok?(now==='o'?'確認通過！這張卡結案了。':'答對了！這張卡蓋上「已克服」章，7 天後再確認一次。'):'這次沒答對，卡片回到「待複習」。看完詳解，改天再挑戰。';

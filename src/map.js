@@ -36,7 +36,11 @@ scope:c=>`<path d="M-6 0 0-12 6 0" stroke="#dfe5ff" stroke-width="2" fill="none"
 palm:c=>`<path d="M0 0q3-12 0-22" stroke="#8a6a4a" stroke-width="2.5" fill="none"/><path d="M0-22q-10-6-14 2M0-22q10-6 14 2M0-22q-4-10-12-8M0-22q4-10 12-8" stroke="${c.t1}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
 balloon:c=>`<circle cy="-34" r="9" fill="${c.t2}"/><path d="M-5-27-2-20h4l3-7" stroke="#fff" fill="none"/><rect x="-2.5" y="-20" width="5" height="4" fill="#8a6a4a"/>`,
 flag:c=>`<path d="M0 0v-22" stroke="#fff" stroke-width="1.5"/><path d="M0-22h11l-3 4 3 4H0z" fill="${c.t2}"/>`,
-sail:c=>`<path d="M-12-4h24l-4 5h-16z" fill="#8a5a3a"/><path d="M0-4v-22l11 18z" fill="#fff"/>`
+sail:c=>`<path d="M-12-4h24l-4 5h-16z" fill="#8a5a3a"/><path d="M0-4v-22l11 18z" fill="#fff"/>`,
+/* 校本「校園學苑」：校舍、鐘樓、榕樹 */
+school:c=>`<rect x="-17" y="-13" width="34" height="13" fill="#f6ead0"/><path d="M-19-13h38v-3h-38z" fill="${c.t1}"/><rect x="-5" y="-24" width="10" height="11" fill="#f6ead0"/><path d="M-7-24 0-30 7-24z" fill="${c.t1}"/><circle cy="-19.5" r="2.6" fill="#fff" stroke="${c.t1}"/><path d="M-14-10h5v4h-5zM9-10h5v4h-5z" fill="#8fc3e6"/><rect x="-2.5" y="-6" width="5" height="6" fill="#8a5a3a"/>`,
+clock:c=>`<rect x="-6" y="-30" width="12" height="30" fill="${c.t1}"/><path d="M-8-30 0-39 8-30z" fill="${c.t2}"/><circle cy="-22" r="4.2" fill="#fff"/><path d="M0-22v-3M0-22h2.4" stroke="#333" stroke-width="1"/><rect x="-2.5" y="-7" width="5" height="7" fill="#f6ead0"/>`,
+banyan:c=>`<path d="M-1.8 0v-11h3.6V0z" fill="#6b4a2e"/><path d="M-9-11v9M8-11v7M-4-11v5" stroke="#6b4a2e" stroke-width="1"/><ellipse cy="-17" rx="15" ry="9" fill="${c.t2}"/><ellipse cx="-5" cy="-20" rx="7" ry="4.5" fill="#86cfa6" opacity=".75"/>`
 };
 
 /* ---------- 資料：由 data.js 依班網題本檔排出（R＝各區，見 buildRegions） ---------- */
@@ -199,7 +203,7 @@ const pastel=s=>{const c=hexs(s);return c.map(v=>v*.9+.07)};
 const dark=(c,k=.72)=>c.map(v=>v*k);
 const WOOD=hex(0x8a5a36),CREAM=hex(0xfff3e0),GOLD=hex(0xffe08a),PINK=hex(0xffb7d0),RED=hex(0xe8604c),WHITE=hex(0xf7f7ff),STONE=hex(0xc3cae2);
 /* 注意：3D 用的座標一律存成 X3／Z3／R3／S3／N3，不可用 x、y——平面地圖（退路）也會在同一批物件上寫 x、y。
-   配置：皇城在中央；每區佔一個 72 度扇形，小島排成內外兩圈 */
+   配置：皇城在中央；有題本的區平均分扇形（2 區各 180 度…6 區各 60 度），小島排成內外兩圈 */
 /* 未建置的科目（lock）先不畫，建好拿掉 lock 就會自動排進來；區數不寫死 */
 const VR=R.filter(r=>!r.lock),SW=6.2832/VR.length;
 /* 期中評量範圍（老師 2026-11-15 提供）：國語第 1 課～愛閱讀一＝第一、二單元（L1–L6）；數學第 1–5 單元；社會第 1–2 單元；自然第 1–2 單元；
@@ -252,11 +256,15 @@ const PR={
   tuft:(g,c)=>{for(const[x,z]of[[0,0],[.1,.08],[-.09,.06]])g.cyl(x,0,z,.07,0,.22,4,c.t2)},
   stone:(g,c)=>{g.at(trs(0,0,0,0,.2,.12,.16),()=>g.ball(0,.6,0,1,STONE,0,6,4));g.at(trs(.2,0,.1,0,.11,.08,.1),()=>g.ball(0,.6,0,1,dark(STONE,.9),0,6,4))},
   chest:(g,c)=>{g.box(0,0,0,.62,.3,.42,WOOD);g.box(0,.3,0,.66,.16,.46,hex(0xa86b3c));g.box(0,0,0,.1,.47,.44,GOLD,.5);g.box(0,.2,.22,.14,.14,.04,GOLD,1)},
+  /* 校本「校園學苑」：校舍（中央小鐘塔）、鐘樓、榕樹（氣根） */
+  school:(g,c)=>{g.box(0,0,0,1.4,.46,.56,CREAM);g.box(0,.46,0,1.5,.07,.64,c.t1);for(const x of[-.48,-.2,.2,.48])g.quad([x-.08,.16,.281],[x+.08,.16,.281],[x+.08,.32,.281],[x-.08,.32,.281],hex(0x8fc3e6),.4);g.box(0,.53,0,.36,.36,.36,CREAM);g.cyl(0,.89,0,.32,0,.3,4,c.t1,0,Math.PI/4);g.quad([-.09,.62,.181],[.09,.62,.181],[.09,.8,.181],[-.09,.8,.181],WHITE,1)},
+  clock:(g,c)=>{g.box(0,0,0,.42,1.3,.42,c.t1);g.cyl(0,1.3,0,.38,0,.46,4,c.t2,0,Math.PI/4);g.quad([-.13,.94,.211],[.13,.94,.211],[.13,1.2,.211],[-.13,1.2,.211],WHITE,1);g.box(0,0,0,.2,.32,.43,CREAM)},
+  banyan:(g,c)=>{g.cyl(0,0,0,.14,.1,.62,6,WOOD);for(const[x,z]of[[.32,.1],[-.3,-.06],[.06,-.32],[-.12,.3]])g.cyl(x,0,z,.02,.02,.6,3,WOOD);g.ball(0,.86,0,.62,c.t2);g.ball(.38,.72,.12,.34,hex(0x86cfa6));g.ball(-.36,.74,-.1,.32,hex(0x3f8a66))},
   sakura:(g,c)=>{g.cyl(0,0,0,.08,.06,.5,5,hex(0x6b4a3a));g.ball(0,.8,0,.42,PINK,.12);g.ball(.3,.6,.1,.26,hex(0xffd0e0),.12);g.ball(-.26,.62,-.1,.26,hex(0xffc4d8),.12)}
 };
 /* 各區的環境景物：ENV＝散在淺灘上的小礁景物、DEC＝貼在水面的裝飾、BACK＝外緣的大型遠景 */
-const ENV={zh:['bamboo','bamboo','pine','pav','inkmt','bamboo'],ma:['crystal','crystal','cube','tower','gear','tri'],so:['house','field','lantern','gate','pine','house']};
-const DEC={zh:'lotus',ma:'tile',so:'paddy'},BACK={zh:['inkmt','inkmt','pav','inkmt'],ma:['crystal','tower','crystal','tri'],so:['inkmt','temple','house','inkmt']};
+const ENV={zh:['bamboo','bamboo','pine','pav','inkmt','bamboo'],ma:['crystal','crystal','cube','tower','gear','tri'],so:['house','field','lantern','gate','pine','house'],xb:['banyan','banyan','school','flag','flower','clock']};
+const DEC={zh:'lotus',ma:'tile',so:'paddy',xb:'tile'},BACK={zh:['inkmt','inkmt','pav','inkmt'],ma:['crystal','tower','crystal','tri'],so:['inkmt','temple','house','inkmt'],xb:['school','clock','banyan','school']};
 /* 分區底座：半透明的淺灘（另一個網格，畫的時候用固定透明度混色），內圈＝已考（偏灰）、外圈＝該區顏色 */
 function buildShoal(){const g=new Geo();VR.forEach(r=>{const a0=r.a3-SW/2,a1=r.a3+SW/2,hi=hexs(r.c.t2).map((v,k)=>v*.7+hexs(r.c.land)[k]*.3),lo=hi.map(v=>v*.45+.4);
     if(r.sp3){g.sect(BAND,21.6,a0,a1,1.1,.3,-.2,0,.04,hi,hi);g.sect(8,BAND,a0,a1,1.1,.3,-.2,0,.07,lo,lo)}else g.sect(8,21.6,a0,a1,1.1,.3,-.2,0,.04,hi,hi)});return g}
@@ -380,7 +388,7 @@ function cam3(v){if(!W3.ok)return;const r=R.find(x=>x.id===v.r);if(r&&r.lock)v={
 function buildPins(){const UC=['#e9b87a','#8fc7a8','#9fb3ea','#e6a0c4'];/* 單元看板配色，島標籤外框同色 */const box=$('#pins');box.innerHTML='';PINS.length=0;
   const add=(k,o,html,cls,fn)=>{const b=document.createElement('button');b.className='pin '+cls;b.innerHTML=html;b.onclick=fn;b.style.display='none';box.appendChild(b);PINS.push(Object.assign({k,el:b},o));return b};
   add('castle',{p:[0,(TOP+5.2)*1.3,0]},'🏯 皇城<small>我的自學情況</small>','pc',()=>go({k:'castle'}));
-  if(TWR.on())add('tower',{p:[TWX*1.25,(TOP+4.4)*1.3,TWZ*1.25]},`🗼 百鍊之塔<small>${TWR.sum().p?'已過 '+TWR.sum().p+' 層':'三階挑戰'}</small>`,'pc pt',()=>go({k:'tower'}));
+  if(TWR.on())add('tower',{p:[TWX*1.25,(TOP+4.4)*1.3,TWZ*1.25]},`🗼 百鍊之塔<small>${TWR.sum().p?'已過 '+TWR.sum().p+' 層':TWR.stairs().length+' 階挑戰'}</small>`,'pc pt',()=>go({k:'tower'}));
   VR.forEach(r=>{add('reg',{r:r.id,p:[r.X3*1.05,3.4,r.Z3*1.05]},`<i style="background:${r.c.t1}"></i><b>${r.name}</b>・${r.zone}<small>${r.lock?'待建':r.done+'／'+r.total+' 關'}</small>`,'pr'+(r.lock?' lk':''),()=>go({k:'region',r:r.id}));
     /* 單元看板：國語每個單元一塊，立在該單元島群的外側 */
     const grp={};r.units.forEach(u=>{if(u.uno)(grp[u.uno]=grp[u.uno]||[]).push(u)});

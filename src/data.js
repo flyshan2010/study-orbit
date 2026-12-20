@@ -5,18 +5,24 @@ const DATA_BASE=(()=>{try{const d=new URLSearchParams(location.search).get('data
   /* 只接受同網域的相對路徑（預覽用），避免被帶去讀別人的檔案 */
   if(d&&/^\.{1,2}\/[\w\-./]*\/$/.test(d)&&!d.includes('//'))return d}catch(e){}
   return '../class-website/data/study-orbit/'})();
+/* 看圖題的圖：公開教材庫 lessons/study-orbit/<題本代碼>/<檔名>（題目只存檔名；預覽可用 ?img=./相對路徑/ 改讀本機） */
+const IMG_BASE=(()=>{try{const d=new URLSearchParams(location.search).get('img');
+  if(d&&/^\.{1,2}\/[\w\-./]*\/$/.test(d)&&!d.includes('//'))return d}catch(e){}
+  return '../lessons/study-orbit/'})();
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* 五區風景（範本 10 定案）：區＝科目；小島地標依序輪用 lm */
+/* 六區風景（範本 10 定案；FQ 線 2026-12-20 加第 6 區「校本」）：區＝科目；小島地標依序輪用 lm。
+   平面地圖的角度＝六區平均（每區 60 度，國語在正上方、順時針）；3D 地圖依實際有題本的區數平均排（map.js VR） */
 const THEME={
  '國語':{id:'zh',zone:'墨竹書鄉',style:'竹林、遠山、書院亭——水墨山水',ang:-90,c:{land:'#b7d3bb',edge:'#7fa58b',t1:'#3f7d5a',t2:'#67a47c',m1:'#7f93a8'},gl:['bamboo','bamboo','inkmt','pine','pav'],lm:['book','pav','brush','inkmt']},
- '數學':{id:'ma',zone:'晶礦機關城',style:'水晶、方塊、齒輪——幾何與機關',ang:-18,c:{land:'#bdb7ee',edge:'#857dcc',t1:'#5a4fb8',t2:'#8f86e6',m1:'#6e68b0'},gl:['crystal','crystal','cube','gear','pine'],lm:['tower','cube','protr','pie','sign','gear','tri','gear','drop','bars']},
- '社會':{id:'so',zone:'家鄉聚落',style:'屋舍、田地、廟埕、牌樓——暖色鄉鎮',ang:54,c:{land:'#ecd09a',edge:'#b9975a',t1:'#b5683a',t2:'#9fbf6a',m1:'#a58a6a'},gl:['house','house','field','pine','temple'],lm:['inkmt','house','gate','lantern']},
- '自然':{id:'sc',zone:'雨林觀測站',style:'闊葉林、火山、觀測鏡——生態探險',ang:126,c:{land:'#86cc93',edge:'#4f9460',t1:'#2f7d48',t2:'#58b06f',m1:'#6b7f6a'},gl:['broad','broad','flower','volcano','scope'],lm:['scope','volcano','broad','flower']},
- '英語':{id:'en',zone:'熱氣球海港',style:'棕櫚、帆船、旗幟、熱氣球——環遊世界',ang:198,c:{land:'#f1dfa6',edge:'#c2a868',t1:'#2e9c93',t2:'#ff8f6b',m1:'#8fb7c9'},gl:['palm','palm','flag','balloon','house'],lm:['balloon','sail','flag']},
+ '數學':{id:'ma',zone:'晶礦機關城',style:'水晶、方塊、齒輪——幾何與機關',ang:-30,c:{land:'#bdb7ee',edge:'#857dcc',t1:'#5a4fb8',t2:'#8f86e6',m1:'#6e68b0'},gl:['crystal','crystal','cube','gear','pine'],lm:['tower','cube','protr','pie','sign','gear','tri','gear','drop','bars']},
+ '社會':{id:'so',zone:'家鄉聚落',style:'屋舍、田地、廟埕、牌樓——暖色鄉鎮',ang:30,c:{land:'#ecd09a',edge:'#b9975a',t1:'#b5683a',t2:'#9fbf6a',m1:'#a58a6a'},gl:['house','house','field','pine','temple'],lm:['inkmt','house','gate','lantern']},
+ '自然':{id:'sc',zone:'雨林觀測站',style:'闊葉林、火山、觀測鏡——生態探險',ang:90,c:{land:'#86cc93',edge:'#4f9460',t1:'#2f7d48',t2:'#58b06f',m1:'#6b7f6a'},gl:['broad','broad','flower','volcano','scope'],lm:['scope','volcano','broad','flower']},
+ '英語':{id:'en',zone:'熱氣球海港',style:'棕櫚、帆船、旗幟、熱氣球——環遊世界',ang:150,c:{land:'#f1dfa6',edge:'#c2a868',t1:'#2e9c93',t2:'#ff8f6b',m1:'#8fb7c9'},gl:['palm','palm','flag','balloon','house'],lm:['balloon','sail','flag']},
+ '校本':{id:'xb',zone:'校園學苑',style:'紅磚校舍、鐘樓、榕樹、操場——校園風景',ang:210,c:{land:'#f3cbbb',edge:'#c48873',t1:'#b5483a',t2:'#4f9d7a',m1:'#9a8a9e'},gl:['banyan','banyan','school','flag','clock'],lm:['school','clock','banyan','book']},
 };
-const SUBJ_ORDER=['國語','數學','社會','自然','英語'];
+const SUBJ_ORDER=['國語','數學','社會','自然','英語','校本'];
 
 const DATA={index:null,books:{},examDone:{}};
 async function getJSON(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error(url+' '+r.status);return r.json()}

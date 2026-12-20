@@ -65,7 +65,7 @@ function pCastle(){return pCastleV2()}
 function ringSVG(p,c,mid){const r=40,L=2*Math.PI*r;return`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#ffffff1a" stroke-width="11"/>${p>0?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="57" text-anchor="middle" fill="#eef0ff" font-size="${mid.length>4?15:20}" font-weight="800">${mid}</text></svg>`}
 const ringBox=(p,c,mid,t,sub)=>`<div class="ring">${ringSVG(p,c,mid)}<b>${t}</b><small>${sub}</small></div>`;
 /* 島的短名：國語「第一課」、其他科「三單元」 */
-const isleShort=(r,u)=>{const h=u.un.split(/[ 、]/)[0];return r.subj==='國語'?h:h+'單元'};
+const isleShort=(r,u)=>{const h=u.un.split(/[ 、]/)[0];return r.subj==='國語'?h:r.subj==='校本'?u.n:h+'單元'};
 /* 下一步建議：依存檔照固定順序挑前 2 條成立的（句子寫死，P3 §2.1 第 6 項；第②步加島心、第④步加百鍊塔） */
 function castleTips(due){const t=[];
   if(due)t.push(`🃏 有 ${due} 張秘笈卡到期了，先複習最划算。`);
@@ -84,7 +84,7 @@ function pCastleV2(){const t=totalsAll(),today=todayStr(),decks=R.map(r=>({r,d:d
   const sum=f=>decks.reduce((a,x)=>a+f(x.d),0),nT=sum(d=>d.todo.length),nDue=sum(d=>d.due.length),nD=nDue+sum(d=>d.wait.length),nO=sum(d=>d.ok);
   const lvDone=R.reduce((a,r)=>a+r.done,0),lvAll=R.reduce((a,r)=>a+r.total,0),isl=R.flatMap(r=>r.units),chests=isl.filter(u=>u.chest).length;
   const rings=ringBox(lvAll?lvDone/lvAll:0,'var(--ok)',lvAll?Math.round(lvDone/lvAll*100)+'%':'0%','島嶼點燈',`${lvDone}／${lvAll} 關`)
-   +(TWR.on()?(()=>{const t=TWR.sum();return`<button class="ringbtn" id="toTower" aria-label="百鍊之塔：三階已過 ${t.p} 層，可挑戰 ${t.n} 層">${ringBox(t.n?t.p/t.n:0,'var(--gold)',t.p+'／'+t.n,'百鍊之塔',t.p?'三階已過 '+t.p+' 層':'還沒挑戰')}</button>`})():ringBox(0,'var(--gold)','🔒','百鍊之塔','暫時關閉'))
+   +(TWR.on()?(()=>{const t=TWR.sum();return`<button class="ringbtn" id="toTower" aria-label="百鍊之塔：各階合計已過 ${t.p} 層，可挑戰 ${t.n} 層">${ringBox(t.n?t.p/t.n:0,'var(--gold)',t.p+'／'+t.n,'百鍊之塔',t.p?'三階已過 '+t.p+' 層':'還沒挑戰')}</button>`})():ringBox(0,'var(--gold)','🔒','百鍊之塔','暫時關閉'))
    +ringBox(isl.length?chests/isl.length:0,'#b9a6ff',chests+'／'+isl.length,'島心試煉',`寶箱已開 ${chests}／${isl.length} 個`);
   const cons=R.map(r=>`<div class="crow"><span class="sj" style="color:${r.c.t2}">${r.name}</span><div class="isles">`+r.units.map((u,ui)=>
     `<button class="isle" data-isle="${r.id}|${ui}" title="${u.un}" aria-label="${r.name}${u.un}：${u.done}／${u.total} 關${u.chest?'，寶箱已開':''}"><span class="dots">${u.best.map((v,i)=>`<i class="dot${i===u.core?' dia'+(u.open?'':' lk'):''}${v?' s'+v:''}"></i>`).join('')}${u.chest?'🎁':''}</span><small>${isleShort(r,u)}</small></button>`).join('')+'</div></div>').join('');
@@ -130,7 +130,7 @@ function pLevel(r,ui,li){const u=r.units[ui],m=APP.m(r.book),rec=m.lv[u.keys[li]
   const kps=bk?bk.kps.filter(k=>isCore&&u.virt?u.coreLv.includes(k.level):k.level===u.codes[li]):[];
   /* 換載具接續：存檔裡有這一關答到一半的 mid → 「繼續上次（第 N 題）」 */
   const rs=APP.rec()&&bk&&m.mid&&m.mid.k===u.keys[li]?resumeOf(m.mid,bk.questions,u.codes[li],isCore&&u.virt?u.coreLv:null):null;
-  panel.innerHTML=`<h2>${isCore?coreTitle(u):u.keys[li]+' '+u.lv[li]}</h2><p class="mut">${r.name}・${u.un}${u.exam[li]?'・'+esc(u.exam[li])+'評量範圍':''}</p>
+  panel.innerHTML=`<h2>${isCore?coreTitle(u):u.keys[li]+' '+u.lv[li]}</h2><p class="mut">${r.name}・${u.un}${/^期[中末]$/.test(u.exam[li])?'・'+esc(u.exam[li])+'評量範圍':u.exam[li]?'・'+esc(u.exam[li]):''}</p>
    ${rs?`<button class="btn go" id="resume">⏯ 繼續上次（${rs.n>=rs.plan.length?'看結果':'第 '+midSlot(m.mid)+' 題'}）</button> `:''}<button class="btn go${rs?' ghost':''}" id="enter">▶ ${rs?'重新開始':'進入這一關'}</button>
    <p>${rec[0]?`最高紀錄 ${'★'.repeat(rec[0])+'☆'.repeat(3-rec[0])}・挑戰 ${rec[2]} 次${rec[1]?'・曾經七盞全金':''}`:'還沒挑戰過'}</p>
    ${kps.length?`<h3>${isCore?'這座島':'這一關'}的學習重點</h3><ul>${kps.map(k=>`<li>${esc(k.name)}</li>`).join('')}</ul>`:''}

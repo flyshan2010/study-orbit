@@ -4,11 +4,16 @@
 
 /**
  * 再挑戰用的題（P3 §13.4）：同格其餘題目隨機抽一題；只剩一題就是它（2 題的格不多耗亂數，結果和以前相同）。
- * 閱讀題組：選的是題組小題時，再挑戰固定用另一組的同格小題（題組規則不動）。
+ * 閱讀題組：選的是題組小題時，再挑戰固定用另一組的同格小題（題組規則不動）；單格題組（整組在同一格）從同篇其餘小題隨機抽。
  */
 function altOf(c, i, rand) {
   const rest = c.filter((_, k) => k !== i);
-  if (rest.length <= 1 || c[i].group) return rest[0] ?? null;
+  if (c[i].group) { // 多格題組：換另一組的同格小題（原規則）；單格題組（整組都在這一格，FQ 線校本閱讀）：同篇其餘題隨機抽
+    const other = rest.filter((q) => q.group !== c[i].group);
+    if (other.length || rest.length <= 1) return other[0] ?? rest[0] ?? null;
+    return rest[Math.floor(rand() * rest.length)];
+  }
+  if (rest.length <= 1) return rest[0] ?? null;
   return rest[Math.floor(rand() * rest.length)];
 }
 
@@ -75,6 +80,10 @@ export function parsePairs(s) {
   return o;
 }
 export const pairsStr = (o) => Object.keys(o).sort((a, b) => a - b).map((k) => k + o[k]).join(",");
+
+/** 選項第 i 個按鈕代表的答案：是非題＝○／×（FQ 線範本 v3），其他＝A–D；送代理、判對錯、發卡都用這個字 */
+export const TF_KEYS = ["○", "×"];
+export const optKey = (q, i) => (q.type === "是非" ? TF_KEYS : ["A", "B", "C", "D"])[i];
 
 export const judgeChoice = (q, letter) => String(q.answer).trim().toUpperCase() === String(letter).toUpperCase();
 

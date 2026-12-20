@@ -419,3 +419,13 @@ header .acct{margin-top:0;min-height:44px;padding:6px 16px}
 .g8 .quiz.tw.word .twbig{font-size:clamp(26px,5vw,44px);text-align:center;font-weight:900;margin-top:4px}
 .g8 .quiz.tw.word .opts{grid-template-columns:1fr;max-width:820px}
 .g8 .quiz.tw.word .gopt{justify-content:flex-start;text-align:left;font-size:clamp(18px,2.6vw,24px);min-height:56px;padding:10px 14px 10px 60px;font-variant-numeric:normal}
+/* 是非題（FQ 線範本 v3）：○／× 兩個大按鈕並排 */
+.g8 .quiz .opts.tf{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,18px);max-width:620px;width:100%;margin:0 auto}
+.g8 .quiz .gopt.tfo{flex-direction:column;justify-content:center;gap:2px;text-align:center;min-height:clamp(96px,18vh,150px)}
+.g8 .quiz .gopt.tfo .tfk{font-size:clamp(46px,8vw,72px);line-height:1;font-weight:900}
+.g8 .quiz .gopt.tfo .tft{font-size:clamp(15px,2vw,19px);opacity:.8}
+/* 看圖題：圖片素材（不加米色底框，圖片本身就是題目） */
+.g8 .mat.picmat{background:none;border:0;padding:0;max-height:none;overflow:visible;text-align:center}
+.g8 .mat.picmat img{display:block;width:100%;max-width:560px;max-height:40vh;object-fit:contain;margin:0 auto;border-radius:16px;background:#fff8e6;box-shadow:0 4px 18px #0005}
+@media(min-width:1000px) and (min-aspect-ratio:5/4){.g8 .qbody .mat.picmat img{max-height:62vh}}
+.g8 .picerr{background:#fff8e6;color:#3a2a10;border-radius:12px;padding:10px 14px;margin:0 auto;max-width:560px}
