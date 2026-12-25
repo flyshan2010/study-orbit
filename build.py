@@ -1,6 +1,6 @@
 # 自學星圖前台建置：src/ → 單一 HTML（題本檔另外從班網讀；開場圖在 assets/）
-# 用法：python3 build.py             → 施工中：只寫預覽頁 preview/map15/index.html，正式頁 index.html 不動
-#       python3 build.py --release   → 寫正式頁 index.html（P4 第④步，老師說可以才用）
+# 用法：python3 build.py             → 寫正式頁 index.html
+#       大改版施工時把 WIP 改成 True：不加 --release 只寫預覽頁 preview/wip/index.html，正式頁不動
 #       python3 build.py --out 路徑 [--debug]   （--debug＝把地圖內部變數露出來給檢查腳本用，不可部署）
 #       會先把班網的 rules.mjs 正本複製到 src/rules.mjs
 # 規則：rules.mjs 只改班網的正本（class-website/scripts/classos/study-orbit/rules.mjs），這裡的複本勿手改（P2 SPEC §8）
@@ -9,14 +9,14 @@ here = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(here, 'src')
 RULES = os.path.normpath(os.path.join(here, '..', 'class-website', 'scripts', 'classos', 'study-orbit', 'rules.mjs'))
 HEAD = '// ⚠️ 自動複製，勿手改。正本：class-website/scripts/classos/study-orbit/rules.mjs（改正本後跑 study-orbit/build.py）\n'
-WIP = True  # P4 施工中：沒加 --release 就不寫正式頁；第④步換正式頁後改成 False
+WIP = False  # 2026-12-25 P4 已換正式頁；下次大改版要先出預覽頁時才改成 True
 ap = argparse.ArgumentParser()
 ap.add_argument('--out'); ap.add_argument('--release', action='store_true'); ap.add_argument('--debug', action='store_true')
 A = ap.parse_args()
 FORMAL = os.path.join(here, 'index.html')
-out = os.path.abspath(A.out) if A.out else FORMAL if (A.release or not WIP) else os.path.join(here, 'preview', 'map15', 'index.html')
+out = os.path.abspath(A.out) if A.out else FORMAL if (A.release or not WIP) else os.path.join(here, 'preview', 'wip', 'index.html')
 if os.path.realpath(out) == os.path.realpath(FORMAL) and WIP and not A.release:
-    sys.exit('✗ P4 施工中：正式頁要加 --release 才會寫')
+    sys.exit('✗ 施工中：正式頁要加 --release 才會寫')
 assert not (A.debug and out == FORMAL), '檢查用的版本不可寫成正式頁'
 # 頁面放在幾層底下，讀題本、插圖、開場圖就往上退幾層
 rel = os.path.relpath(os.path.dirname(out), here)
