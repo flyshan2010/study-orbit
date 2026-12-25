@@ -59,7 +59,8 @@ function drawQ(){const q=st.q,s=st.it.slots;lock=false;st.sel=-1;st.pairs={};st.
    <div class="qn">${no}<span class="lvtag${st.re?' re':''}">${st.re?'再挑戰一次':levelTag()}</span></div>
    ${body(q)}
    <div class="guide"><div class="owl" id="owl">${OWL}</div><div class="say2" id="say">${say}</div></div>
-   <div class="qf"><button class="ghost" id="hb" data-act="hint">💡 查看提示（1／3）</button><button class="big" id="gobtn" data-act="confirm" disabled>確認答案</button></div></div>`}
+   <div class="qf"><button class="ghost" id="hb" data-act="hint">💡 查看提示（1／3）</button><button class="big" id="gobtn" data-act="confirm" disabled>確認答案</button></div></div>`;
+  if(q.type==='配合')startMatch()}
 /* 題目本體：有共用素材（閱讀題組、圖表）時包成兩欄，寬螢幕文章在左、題目在右 */
 function body(q){const main=`<p class="q">${esc(q.stem)}</p><p class="why" id="why" hidden></p>${q.type==='配合'?matchHTML(q):q.type==='是非'?tfHTML():choiceHTML(q)}`,m=material(q);
   return m?`<div class="qbody">${m}<div class="qmain">${main}</div></div>`:main}
@@ -67,21 +68,36 @@ function choiceHTML(q){const long=q.options.some(o=>[...String(o)].length>9);
   return`<div class="opts${long?' long':''}">${q.options.map((x,i)=>`<button class="gopt" data-i="${i}"><span class="k">${LETTER[i]}</span><span>${esc(x)}</span></button>`).join('')}</div>`}
 /* 是非題（FQ 線範本 v3）：照測驗卷，○＝對、×＝錯兩個大按鈕；按鈕代表的答案用 optKey（○／×） */
 function tfHTML(){return`<div class="opts tf">${TF_KEYS.map((x,i)=>`<button class="gopt tfo" data-i="${i}" aria-label="${i?'錯（×）':'對（○）'}"><span class="tfk">${x}</span><span class="tft">${i?'錯':'對'}</span></button>`).join('')}</div>`}
-function matchHTML(q){return`<div class="match" id="match"><div class="mcol">${q.left.map((x,i)=>`<button class="ml" data-l="${i+1}"><span class="k">${i+1}</span><span>${esc(x)}</span><b class="to"></b></button>`).join('')}</div>
-   <div class="mcol">${q.right.map((x,i)=>`<button class="mr" data-r="${LETTER[i]}"><span class="k">${LETTER[i]}</span><span>${esc(x)}</span></button>`).join('')}</div></div>
-   <p class="mhelp">先點左邊一項，再點右邊和它配對的那一項；點已配好的左邊項目可以重配。</p>`}
-function drawPairs(){const used=new Set(Object.values(st.pairs));
-  S.querySelectorAll('.ml').forEach(b=>{const v=st.pairs[b.dataset.l];b.querySelector('.to').textContent=v?'→ '+v:'';b.classList.toggle('sel',st.pl===b.dataset.l);b.classList.toggle('set',!!v)});
-  S.querySelectorAll('.mr').forEach(b=>b.classList.toggle('set',used.has(b.dataset.r)));
-  $('#gobtn').disabled=Object.keys(st.pairs).length<st.q.left.length}
+/* 連連看：左右兩欄（手機也是），點左再點右就畫一條線；提示放在選項上方，跟著學生的動作換句子。
+   欄寬依兩邊最長的字數分配，不低於 38%，一屏看得完 */
+const mlen=a=>Math.max(...a.map(x=>[...String(x)].length));
+function matchHTML(q){const L=mlen(q.left),R=mlen(q.right),a=Math.min(62,Math.max(38,Math.round(100*L/(L+R))));
+  return`<p class="mhelp" id="mhelp" role="status"></p><div class="match" id="match" style="--a:${a}fr;--b:${100-a}fr"><div class="mcol">${q.left.map((x,i)=>`<button class="ml p${i+1}" data-l="${i+1}"><span class="k">${i+1}</span><span>${esc(x)}</span><b class="to"></b></button>`).join('')}</div>
+   <div class="mcol">${q.right.map((x,i)=>`<button class="mr" data-r="${LETTER[i]}"><span class="k">${LETTER[i]}</span><span>${esc(x)}</span></button>`).join('')}</div><svg class="mline" aria-hidden="true"></svg></div>`}
+const nextLeft=()=>st.q.left.map((_,i)=>String(i+1)).find(k=>!st.pairs[k])||null;
+/* 題目畫好後呼叫：先選好左邊第一項；字型載入、轉向、縮放時重畫線 */
+function startMatch(){st.pl='1';drawPairs();new ResizeObserver(drawLines).observe($('#match'))}
+function drawPairs(){const q=st.q,by={};for(const k in st.pairs)by[st.pairs[k]]=k;
+  S.querySelectorAll('.ml').forEach(b=>{const k=b.dataset.l,v=st.pairs[k];b.classList.toggle('sel',st.pl===k);b.classList.toggle('set',!!v);b.setAttribute('aria-label',q.left[k-1]+(v?`，已連到 ${v} ${q.right[LETTER.indexOf(v)]}`:''))});
+  S.querySelectorAll('.mr').forEach(b=>{const k=by[b.dataset.r];b.className='mr'+(k?' set p'+k:'')});
+  $('#match').classList.toggle('pick',!!st.pl);
+  const x=st.pl&&q.left[st.pl-1];
+  $('#mhelp').textContent=x?`${[...x].length<=10?`「${x}」`:`第 ${st.pl} 項`}要連到右邊哪一個？點一下右邊。`:'都連好了！要改就點左邊那一項。';
+  $('#gobtn').disabled=!!nextLeft();drawLines()}
+function drawLines(){const m=$('#match');if(!m)return;const o=m.getBoundingClientRect();
+  m.querySelector('.mline').innerHTML=Object.keys(st.pairs).map(k=>{const l=m.querySelector(`.ml[data-l="${k}"]`),a=l.getBoundingClientRect(),b=m.querySelector(`.mr[data-r="${st.pairs[k]}"]`).getBoundingClientRect(),
+    x1=a.right-o.left,y1=a.top+a.height/2-o.top,x2=b.left-o.left,y2=b.top+b.height/2-o.top,c=l.classList.contains('ok')?'ok':l.classList.contains('no')?'no':'p'+k;
+    return`<g class="${c}"><path d="M${x1} ${y1}L${x2} ${y2}"/><circle cx="${x1}" cy="${y1}" r="5"/><circle cx="${x2}" cy="${y2}" r="5"/></g>`}).join('')}
+/* 批改後：線改成綠（對）紅（錯）、收起操作提示 */
+function endMatch(){$('#match').classList.remove('pick');$('#mhelp').textContent='綠線連對了，紅色虛線連錯了。';drawLines()}
 function tapLeft(l){if(lock)return;sfx('tap');delete st.pairs[l];st.pl=l;drawPairs()} /* 點已配好的＝拆掉重配；自動跳到的下一項再點一次仍是選取 */
 function tapRight(r){if(lock||!st.pl)return;sfx('tap');for(const k in st.pairs)if(st.pairs[k]===r)delete st.pairs[k];st.pairs[st.pl]=r;
-  const next=st.q.left.map((_,i)=>String(i+1)).find(k=>!st.pairs[k]);st.pl=next||null;drawPairs()}
+  st.pl=nextLeft();drawPairs()}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;S.appendChild(d);setTimeout(()=>d.remove(),1300)}
 function hint(){const q=st.q;if(lock||st.hint>=3)return;st.hint++;
   let t=st.hint===1?q.hint1:q.hint2;
   if(st.hint===3){if(q.type==='配合'){const ans=parsePairs(q.answer),k=Object.keys(ans).find(k=>st.pairs[k]!==ans[k]);
-      if(k){for(const x in st.pairs)if(st.pairs[x]===ans[k])delete st.pairs[x];st.pairs[k]=ans[k];const b=S.querySelector(`.ml[data-l="${k}"]`);b.classList.add('fixed');b.disabled=true;if(st.pl===k)st.pl=null;drawPairs()}
+      if(k){for(const x in st.pairs)if(st.pairs[x]===ans[k])delete st.pairs[x];st.pairs[k]=ans[k];const b=S.querySelector(`.ml[data-l="${k}"]`);b.classList.add('fixed');b.disabled=true;S.querySelector(`.mr[data-r="${ans[k]}"]`).disabled=true;if(!st.pl||st.pl===k||st.pairs[st.pl])st.pl=nextLeft();drawPairs()}
       t='我幫你連好一對了。'}
     else if(q.type==='是非')t='再讀一次：這句話和成語真正的意思（或兩個成語的意思）一樣嗎？有一個字不對就是 ×。'; /* 只有兩個選項，不拿掉答案 */
     else{const bs=[...S.querySelectorAll('.gopt')],w=bs.filter((b,i)=>optKey(q,i)!==String(q.answer).trim().toUpperCase()&&i!==st.sel&&!b.disabled);if(w[0]){w[0].classList.add('gone');w[0].disabled=true}t='我幫你拿掉一個不對的答案了。'}}
@@ -115,7 +131,7 @@ function confirm(){if(MODE==='card')return cardConfirm();const q=st.q;if(lock)re
 /* 配合題：一對一盞燈；第一次配錯的那幾對發卡、再挑戰換另一組配合題，只算原本配錯的那幾對 */
 function confirmMatch(q,sec,nth,hints){const ok=judgeMatch(q,st.pairs),slots=st.it.slots,ans=parsePairs(q.answer);
   S.querySelectorAll('.ml,.mr').forEach(b=>b.disabled=true);
-  S.querySelectorAll('.ml').forEach(b=>{const k=b.dataset.l;b.classList.add(ok[k-1]?'ok':'no');if(!ok[k-1])b.querySelector('.to').textContent='→ '+st.pairs[k]+'（應為 '+ans[k]+'）'});
+  S.querySelectorAll('.ml').forEach(b=>{const k=b.dataset.l;b.classList.add(ok[k-1]?'ok':'no');if(!ok[k-1])b.querySelector('.to').textContent='應該連 '+ans[k]});endMatch();
   const counted=st.re?st.wrongSlots:slots.map((_,i)=>i);
   APP.answerMatch(LV,slots,counted,q,st.pairs,hints,sec,nth,cardsFor(q,st.pairs));
   let bad=[];
@@ -158,10 +174,11 @@ function openCard(c){CARD=c;MODE='card';lock=false;LV={crumb:'皇城・複習卡
    <div class="qn">${c.due?'7 天後確認':'再挑戰'}<span class="lvtag re">卡冊</span></div>
    ${body(c.q)}
    <div class="guide"><div class="owl" id="owl">${OWL}</div><div class="say2" id="say">用秘笈卡上的方法想一想。卡冊的挑戰不影響燈和星星。</div></div>
-   <div class="qf"><button class="ghost" id="hb" data-act="hint">💡 查看提示（1／3）</button><button class="big" id="gobtn" data-act="confirm" disabled>確認答案</button></div></div>`}
+   <div class="qf"><button class="ghost" id="hb" data-act="hint">💡 查看提示（1／3）</button><button class="big" id="gobtn" data-act="confirm" disabled>確認答案</button></div></div>`;
+  if(c.q.type==='配合')startMatch()}
 function cardConfirm(){const q=st.q;if(lock)return;let ok,opt;
   if(q.type==='配合'){if(Object.keys(st.pairs).length<q.left.length)return;const r=judgeMatch(q,st.pairs);ok=r.every(Boolean);opt=pairsStr(st.pairs);
-    S.querySelectorAll('.ml').forEach(b=>b.classList.add(r[b.dataset.l-1]?'ok':'no'))}
+    S.querySelectorAll('.ml').forEach(b=>b.classList.add(r[b.dataset.l-1]?'ok':'no'));endMatch()}
   else{if(st.sel<0)return;opt=optKey(q,st.sel);ok=judgeChoice(q,opt);const bs=S.querySelectorAll('.gopt');bs.forEach(b=>{b.disabled=true;b.classList.remove('sel')});
     bs[st.sel].classList.add(ok?'ok':'no');if(!ok)bs.forEach((b,k)=>optKey(q,k)===String(q.answer).trim().toUpperCase()&&b.classList.add('ok'))}
   lock=true;$('#hb').disabled=true;S.querySelectorAll('.ml,.mr').forEach(b=>b.disabled=true);
