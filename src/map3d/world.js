@@ -14,7 +14,7 @@ function plan(g,n){let{cx,cz,cols,dx,dz,R}=g;if(g.id==='xb'&&n>1){cols=2;dx=9;dz
   let best=cols,k=fit(cols);for(let c=cols+1;c<6;c++)if(fit(c)>k+.02){best=c;k=fit(c)}
   if(k<1){cx=(B[0]+B[1])/2;cz=(B[2]+B[3])/2}return{cx,cz,cols:best,dx:dx*k,dz:dz*k,R:R*k,k}}
 /* 進度從外面抄進來（位置建好後也會再抄一次） */
-const PF=['un','sn','ul','uno','lv','pin','keys','core','ex','best','on','done','total','chest','open','left'];
+const PF=['un','sn','ul','uno','lv','pin','keys','core','xs','xi','xt','best','on','done','total','chest','open','left'];
 function takeProgress(regions){R_.forEach(r=>{const d=regions.find(x=>x.id===r.id);if(!d)return;r.done=d.done;r.total=d.total;r.nextAt=d.next||null;r.units.forEach((u,i)=>{for(const k of PF)u[k]=d.units[i][k]})})}
 takeProgress(IN.regions);
 const ISL=[],LINKS=[],PADS=[],PATHS=[];
@@ -91,7 +91,7 @@ function dress(d){const u=d.u,r=d.row,o=[r[4],r[5],r[6],r[8],r[9],r[10],r[11]].j
   else if(d.kind==='shrine'){const v=u.chest?1:u.open?.96:.6;tint(v,v,v);r[11]=u.chest?1:u.open?.6:.25}
   else if(d.kind==='chest')u.chest?tint(1,1,1):tint(.72,.72,.78);
   else if(d.kind==='sak')show(d.l<sakN(u));
-  else if(d.kind==='flag')show(!!u.ex);
+  else if(d.kind==='flag')show(u.xs==='now');/* 紅旗＝這次要考 */
   return o!==[r[4],r[5],r[6],r[8],r[9],r[10],r[11]].join()}
 /* 夜燈光點：固定的＋過關才亮的 */
 const lampsNow=()=>LAMPS.concat(DYN.filter(d=>d.kind==='lamp'&&d.u.on[d.l]).map(d=>[d.row[0],d.row[1]+.48,d.row[2],1]),DYN.filter(d=>d.kind==='shrine'&&d.u.open).map(d=>[d.row[0],d.row[1]+.5,d.row[2]+.5,d.u.chest?1.3:.7]));
@@ -115,7 +115,7 @@ ISL.forEach(I=>{const rr=rnd(Math.floor(I.s*999)+I.i*13+3),R=I.R;
     scat(big?10:4,r.tall,.45,.8,.42,.78,back);big?scat(5,['sakura'],.5,.8,.45,.68,back):scat(SAK,['sakura'],.5,.8,.45,.68,back,u);
     scat(big?16:8,r.low,.3,.84,.2,.78);scat(big?6:3,['rock'],.8,1.05,.2,.7);
     if(I.ui%2===0||big){const p=I.pads[Math.min(1,I.pads.length-1)],a=2.25;for(let t=0;t<9;t++){const aa=a+t*.35,x=I.x+Math.cos(aa)*R*.3,z=I.z+Math.sin(aa)*R*.34;if(free(x,z,.24)){put(r.pet,x,z,(rr()-.5)*.8,big?.72:.52,{ph:1+rr()*9,ao:.45});occ.push([x,z,.3]);break}}}
-    {const a=-2.62;dyn('flag',u,0,'flagRed',I.x+Math.cos(a)*R*.8,I.z+Math.sin(a)*R*.8,0,.82,{ao:.2})}
+    {const a=-2.62;dyn('flag',u,0,'flagRed',I.x+Math.cos(a)*R*.8,I.z+Math.sin(a)*R*.8,0,1.25,{ao:.2})}
     if(I.ui%3===1){const x=I.x+R*.05,z=I.z+R*.86;if(!onPath(x,z,.5))put('lanternP',x,z,0,.72,{ao:.2}),LAMPS.push([x,hAt(x,z)+.8,z,1.1])}}
   else if(I===CASTLE){put('castle',0,-.6,0,1,{ao:3.4,y:I.H});occ.push([0,-.6,3.2],[0,2.6,1.2]);put('pagoda',TOWER.x,TOWER.z,.25,.92,{ao:1.5,y:I.H});occ.push([TOWER.x,TOWER.z,1.5]);LAMPS.push([0,3,1.9,3.2],[TOWER.x,3.2,TOWER.z+.8,2.4],[0,I.H+.5,2,2]);
     put('torii',.2,5.15,0,1.25,{ao:.8});occ.push([.2,5.2,.9]);for(const s of[-1,1]){for(const z of[3.9,4.6])put('lampS',s*.85+.1,z,0,.8),LAMPS.push([s*.85+.1,I.H+.6,z,1]),occ.push([s*.85,z,.35])}

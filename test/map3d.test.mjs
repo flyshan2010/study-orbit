@@ -20,7 +20,7 @@ const books = fs.existsSync(IDX) ? JSON.parse(fs.readFileSync(IDX, "utf8")).book
 
 /* data.js 是瀏覽器腳本：給它需要的規則函式後取出要測的幾支 */
 const D = new Function(...Object.keys(rules), "location", "localStorage", "fetch",
-  src("data.js") + ";return{DATA,THEME,SUBJ_ORDER,buildRegions,applyProgress,applyExams}")(...Object.values(rules), { search: "" }, { getItem: () => null }, () => { throw new Error("不可連網"); });
+  src("data.js") + ";return{DATA,THEME,SUBJ_ORDER,buildRegions,applyProgress,applyExams,setExams,examState,examTx,EXAM}")(...Object.values(rules), { search: "" }, { getItem: () => null }, () => { throw new Error("不可連網"); });
 const regionsOf = (bs, save = {}) => { D.DATA.index = { books: bs }; const R = D.buildRegions(); D.applyProgress(R, save); return R; };
 /* 進度：fn(關序, 島序, 單元) → 星數 */
 const saveOf = (R, fn) => Object.fromEntries(R.map((r) => [r.book, { lv: Object.fromEntries(r.units.flatMap((u, i) => u.keys.map((k, l) => [k, [fn(l, i, u, r), fn(l, i, u, r) === 3 ? 1 : 0, 1]]).filter((x) => x[1][0]))) }]));
@@ -121,4 +121,26 @@ test("邊界：map3d 不讀 DATA／APP／本機儲存、不連網；全站沒有
     for (const w of ["DATA", "APP", "localStorage", "sessionStorage", "fetch", "XMLHttpRequest"]) assert.ok(!new RegExp(`(?<![\\w.$])${w}(?![\\w$])`).test(c), `${f}.js 用到 ${w}`); }
   assert.ok(!/@import|url\(["']?https?:|@font-face/.test(src("style.css") + src("map.css")));
   for (const l of src("map.css").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:^|\})\s*([^{}@]+)\{/g)) for (const s of l[1].split(",")) assert.match(s.trim(), /^(#t1|#t4|\.hit|\.lbl|\.sub|from|to)/, "地圖樣式要收在 #t1 底下：" + s);
+});
+
+/* ---------- 考試狀態：這次要考／考過了／還沒要考／不考試 ---------- */
+const CAL = [["期中考", "2026-11-05", "2026-11-06"], ["期末考", "2027-01-12", "2027-01-13"], ["期中考", "2027-04-15", "2027-04-16"], ["期末考", "2027-06-22", "2027-06-23"]].map(([title, date, endDate]) => ({ type: "考試", title, date, endDate }))
+  .concat([{ type: "考試", title: "發平考數（6-7）", date: "2026-12-31", endDate: "" }, { type: "活動", title: "期末考週提醒", date: "2026-12-20", endDate: "" }]);
+test("考試狀態：依行事曆與學期判斷，考試當天還算「這次要考」", () => {
+  D.DATA.exams = {}; D.setExams(CAL); const f = D.examState;
+  for (const [sem, ex, day, want] of [
+    ["4上", "期中", "2026-10-01", "now"], ["4上", "期末", "2026-10-01", "later"], ["4上", "期中", "2026-11-06", "now"], ["4上", "期中", "2026-11-07", "done"],
+    ["4上", "期末", "2026-12-25", "now"], ["4上", "期末", "2027-01-13", "now"], ["4上", "期末", "2027-01-14", "done"],
+    ["4下", "期中", "2026-12-25", "later"], ["4下", "期中", "2027-02-20", "now"], ["4下", "期末", "2027-02-20", "later"], ["4下", "期末", "2027-05-01", "now"],
+    ["4上", "四上", "2026-12-25", "none"], ["4上", "", "2026-12-25", ""]]) assert.equal(f(sem, ex, day), want, [sem, ex, day].join());
+  assert.equal(D.examTx("4上", "期末"), "期末考 1/12～1/13");
+});
+test("行事曆讀不到：期中期末都不標（不猜），校本仍標不考試；晚到再補", () => {
+  D.DATA.exams = {}; assert.equal(D.examState("4上", "期末"), ""); assert.equal(D.examState("4上", "四上"), "none");
+  const u = { sem: "4上", exam: ["期中", ""], core: 1, virt: true }; D.applyExams([{ units: [u] }]); assert.deepEqual([u.xs, u.xt], ["", ""]);
+  D.setExams([{ type: "考試", title: "期中考", date: "2020-11-05", endDate: "2020-11-06" }]); D.applyExams([{ units: [u] }]); assert.deepEqual([u.xs, u.xt], ["done", "考過了"]);
+});
+test("考試狀態不只靠顏色：四種都有圖示與文字，三個底色彼此不同", () => {
+  for (const k of ["now", "done", "later", "none"]) assert.ok(D.EXAM[k][0] && D.EXAM[k][1]);
+  const c = [...src("map.css").matchAll(/#t1 \.x-(\w+)\{--xb:(#\w+)/g)].map((m) => m[2]); assert.equal(c.length, 4); assert.equal(new Set(c).size, 4);
 });

@@ -5,15 +5,17 @@ const panelEl=()=>document.getElementById('panel');
 const wide=()=>innerWidth>900||innerHeight<=480;
 const starTx=n=>n?`<span class="st" aria-label="${n} 顆星">${'★'.repeat(n)}</span>`:'';
 const dots=u=>`<span class="dots">${u.on.map((v,k)=>`<i class="${v?'on':''}${k===u.core?' core':''}"></i>`).join('')}</span>`;
+/* 全島名牌：這一科這次要考幾座島 */
+const xReg=r=>{const n=r.units.filter(u=>u.xs==='now').length,k=n?'now':r.units.length&&r.units.every(u=>u.xs===r.units[0].xs)?r.units[0].xs:'',u=k&&r.units.find(u=>u.xs===k);return u&&k!=='later'?`<b class="xt x-${k}">${u.xi}${n?`要考 ${n} 座島`:u.xt}</b>`:''};
 /* 名牌：html() 依現在的進度回傳 [樣式, 內容, 朗讀文字]；進度變了只換內容，不重建 */
 function pin(o,html,to){const b=document.createElement(to?'button':'div');if(to)b.onclick=()=>IN.onGo(to);b.style.display='none';IN.pins.appendChild(b);const p=Object.assign(o,{el:b,html});PINS.push(p);fillPin(p);return b}
 function fillPin(p){const[c,h,l]=p.html(),k=c+'|'+h;if(p.last===k)return;p.last=k;p.el.className='pin '+c+(p.sel?' sel':'');p.el.innerHTML=h;if(l)p.el.setAttribute('aria-label',l);p.w=0;W3.pd=1}
 function buildPins(){
   pin({k:'w',p:[0,8.6,-.6]},()=>['p-reg','<i style="background:#3f5f95">城</i><span>皇城<small><em>我的自學情況</em></small></span>'],{k:'castle'});
   if(IN.tower)pin({k:'w',p:[TOWER.x-1.6,6.4,TOWER.z]},()=>['p-reg','<i style="background:#7a5fc0">塔</i><span>百鍊之塔<small><em>基本功挑戰</em></small></span>'],{k:'tower'});
-  R_.forEach(r=>{const one=r.isl[0].R>4;pin({k:'w',p:[r.X,one?5.6:3.4,r.Z-r.D*.5+(one?2.2:1.6)]},()=>['p-reg',`<i>${r.subj[0]}</i><span>${r.subj}<em>・${r.zone}</em><small>${r.done}／${r.total} 關</small></span>`],{k:'region',r:r.id}).style.setProperty('--c',r.ui);
+  R_.forEach(r=>{const one=r.isl[0].R>4;pin({k:'w',p:[r.X,one?5.6:3.4,r.Z-r.D*.5+(one?2.2:1.6)]},()=>['p-reg',`<i>${r.subj[0]}</i><span>${r.subj}<em>・${r.zone}</em><small>${r.done}／${r.total} 關</small>${xReg(r)}</span>`],{k:'region',r:r.id}).style.setProperty('--c',r.ui);
     const grp={};r.units.forEach((u,i)=>{const I=u.I,no=u.uno,c=no?UC[(no-1)%4]:r.ui;if(no)(grp[no]=grp[no]||[]).push(I);
-      pin({k:'r',r:r.id,p:[I.x,.2,I.z+I.R*.98]},()=>['p-isl'+(u.done===u.total?' done':''),`<span class="nf">${u.un}</span><span class="ns">${u.sn}</span>${dots(u)}`,`${u.un}，完成 ${u.done}／${u.total} 關`],{k:'island',r:r.id,u:i}).style.setProperty('--c',c);
+      pin({k:'r',r:r.id,p:[I.x,.2,I.z+I.R*.98]},()=>['p-isl'+(u.done===u.total?' done':'')+(u.xs?' x-'+u.xs:''),`<span class="nf">${u.un}</span><span class="ns">${u.xs&&u.xs!=='later'?u.xi:''}${u.sn}</span><span class="xr">${u.xt&&u.xs!=='later'?`<em>${u.xi}${u.xt}</em>`:''}${dots(u)}</span>`,`${u.un}，${u.xt?u.xt+'，':''}完成 ${u.done}／${u.total} 關`],{k:'island',r:r.id,u:i}).style.setProperty('--c',c);
       I.pads.forEach(p=>pin({k:'i',r:r.id,u:i,l:p.k,ax:p.core?0:Math.cos(p.a),p:p.core?[p.x,p.y+1.75*(I.R>4?1.15:.85*I.pk),p.z]:[p.x+Math.cos(p.a)*.42,p.y-.02,p.z+.5*Math.max(0,1-Math.abs(Math.cos(p.a)))+.12]},
         ()=>{const n=nextOf(r),now=n&&n.p===p,lk=p.core&&!u.open;return['p-lv'+(u.on[p.k]?' on':'')+(now?' now':'')+(p.core?' core':'')+(lk?' lk':''),`<i>${p.core?'心':u.keys[p.k]}</i>${lk?`🔒 島心試煉，還差 ${u.left} 關`:u.pin[p.k]}${starTx(u.best[p.k])}`]},{k:'level',r:r.id,u:i,l:p.k}))});
     Object.entries(grp).forEach(([n,Is])=>{const x=Math.min(...Is.map(I=>I.x)),z=Is.reduce((a,I)=>a+I.z,0)/Is.length;pin({k:'r',r:r.id,p:[x-4.6,.3,z]},()=>['p-unit',Is[0].u.ul]).style.setProperty('--c',UC[(n-1)%4])})})}

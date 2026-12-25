@@ -26,16 +26,28 @@ const THEME={
 };
 const SUBJ_ORDER=['國語','數學','社會','自然','英語','校本'];
 
-const DATA={index:null,books:{},bad:{},examDone:{}};
+const DATA={index:null,books:{},bad:{},exams:{}};
 /* 頁首已經先抓的（PRE）只用一次；沒抓到就照常再抓 */
 async function getJSON(url){const P=window.PRE||{},p=P[url];delete P[url];const r=(p&&await p)||await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
 async function loadIndex(){DATA.index=await getJSON(DATA_BASE+'index.json');return DATA.index}
 async function loadBook(code){if(!/^[a-z0-9-]+$/.test(code))throw new Error('題本代碼不對');
   if(DATA.books[code])return DATA.books[code];try{const b=await getJSON(DATA_BASE+code+'.json');delete DATA.bad[code];return DATA.books[code]=b}catch(e){DATA.bad[code]=true;throw e}}
-/* 定期評量考完了沒：讀班網行事曆（type＝考試、標題含期中／期末），讀不到就當沒考 */
-async function loadExams(){try{const cal=await getJSON(DATA_BASE+'../calendar.json'),now=todayStr();
-  for(const e of cal){if(e.type!=='考試')continue;const k=/期中/.test(e.title)?'期中':/期末/.test(e.title)?'期末':null;
-    if(k&&(e.endDate||e.date)<now)DATA.examDone[k]=true}}catch(e){}}
+/* 定期評量的日子：讀班網行事曆（type＝考試、標題含期中／期末），上下學期分開記，例：DATA.exams['上期中'] */
+async function loadExams(){try{setExams(await getJSON(DATA_BASE+'../calendar.json'))}catch(e){}}
+function setExams(cal){for(const e of cal){if(e.type!=='考試')continue;const k=/期中/.test(e.title)?'期中':/期末/.test(e.title)?'期末':null,m=+String(e.date).slice(5,7);
+  if(k&&m)DATA.exams[(m>=8||m===1?'上':'下')+k]={s:e.date,e:e.endDate||e.date}}}
+/* 考試狀態：now＝這次要考、done＝考過了、later＝還沒要考（前面還有別的評量）、none＝不考試（校本）。
+   行事曆讀不到、或題本沒填，就回空字串：畫面不標，不可以猜 */
+const EXAM={now:['🚩','這次要考'],done:['✓','考過了'],later:['⏳','還沒要考'],none:['🎈','不考試']};
+const examAt=(sem,ex)=>DATA.exams[String(sem).slice(-1)+ex];
+function examState(sem,ex,today=todayStr()){if(!ex)return'';if(!/^期[中末]$/.test(ex))return'none';const x=examAt(sem,ex);if(!x)return'';
+  if(x.e<today)return'done';return Object.values(DATA.exams).some(y=>y.e>=today&&y.s<x.s)?'later':'now'}
+/* 一座島的狀態：有一關這次要考就算這次要考；有一關不確定就不標 */
+function setExam(u){const L=u.exam.filter((_,i)=>!(u.virt&&i===u.core)).map(e=>examState(u.sem,e)),k=L.includes('')?'':['now','later','done','none'].find(k=>L.includes(k))||'';
+  u.xs=k;[u.xi,u.xt]=EXAM[k]||['','']}
+const dayTx=d=>+d.slice(5,7)+'/'+ +d.slice(8,10);
+/* 「期末考 1/12～1/13」 */
+const examTx=(sem,ex)=>{const x=examAt(sem,ex);return x?ex+'考 '+dayTx(x.s)+(x.e>x.s?'～'+dayTx(x.e):''):''};
 function todayStr(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10)}
 
 /* 每科選哪一本：記在這台載具；沒選過就用最後一本（學期最新） */
@@ -63,11 +75,11 @@ function buildRegions(){
     const units=islands.map((isl,i)=>{const real=isl.levels||[],no=uno(isl),ul=no?esc(zhNum(no)+'、'+isl.name):'';
       /* P3 §3.1 島心：國語＝第 5 關「評量複習」原地升格；數學社會＝虛擬島心 <島>-0（排在各關之後，從各關題池抽題） */
       const core=islandCore(isl),lvs=core.virtual&&real.length?[...real,{code:core.key,name:'島心試煉',exam:'',slots:[]}]:real,ci=lvs.findIndex(l=>l.code===core.key);
-      return{n:esc(isl.name),un:esc(unitName(subj,isl)),sn:esc(shortName(subj,unitName(subj,isl),isl.name)),uno:no,ul,u:ul||'第 '+esc(isl.id)+' 單元',lm:T.lm[i%T.lm.length],
+      const o={sem:b.semester,n:esc(isl.name),un:esc(unitName(subj,isl)),sn:esc(shortName(subj,unitName(subj,isl),isl.name)),uno:no,ul,u:ul||'第 '+esc(isl.id)+' 單元',lm:T.lm[i%T.lm.length],
         lv:lvs.map(l=>esc(l.name)),pin:lvs.map((l,k)=>k===ci?'島心試煉':esc(String(l.name).split('・').pop())),codes:lvs.map(l=>l.code),
         keys:lvs.map(l=>shortKey(b.code,l.code)),exam:lvs.map(l=>l.exam||''),slots:lvs.map(l=>l.slots||[]),
         core:ci,virt:core.virtual,coreLv:core.levels,isl:{id:isl.id,levels:real.map(l=>({code:shortKey(b.code,l.code),name:l.name}))},
-        ex:real.length>0&&real.every(l=>DATA.examDone[l.exam]),best:[],on:[],done:0,total:lvs.length,chest:false,open:false,left:0}});
+        best:[],on:[],done:0,total:lvs.length,chest:false,open:false,left:0};setExam(o);return o});
     return{id:T.id,name:esc(subj),subj,zone:T.zone,style:T.style,ang:T.ang,c:T.c,ui:T.ui,gl:T.gl,per:1,
       book:b.code,bookTitle:esc(b.title),units,done:0,total:units.reduce((a,u)=>a+u.total,0)}}).filter(Boolean)}
 /* save＝{題本代碼: decodeSave() 的形狀} */
@@ -78,5 +90,5 @@ function applyProgress(R,save){R.forEach(r=>{const m=save[r.book]||{lv:{}};
   /* 這一科的下一關（全站只有這一套，地圖的貓頭鷹、「接著玩」、今日任務都看它）；島心還沒開放就先跳過 */
   r.next=null;const k=nextLevelKey(r.units.flatMap(u=>u.keys.filter((_,i)=>i!==u.core||u.open)),m.lv);
   if(k)for(let u=0;u<r.units.length;u++){const l=r.units[u].keys.indexOf(k);if(l>=0){r.next={u,l};break}}})}
-/* 行事曆比地圖晚到時補上「考過了」（紅旗） */
-function applyExams(R){R.forEach(r=>r.units.forEach(u=>{const real=u.exam.filter((_,i)=>!(u.virt&&i===u.core));u.ex=real.length>0&&real.every(e=>DATA.examDone[e])}))}
+/* 行事曆比地圖晚到時補上考試狀態 */
+function applyExams(R){R.forEach(r=>r.units.forEach(setExam))}

@@ -342,8 +342,15 @@ th{color:var(--gold);font-weight:700;white-space:nowrap}
 #t1 .pin{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;background:var(--washi);border-radius:12px;box-shadow:0 2px 0 rgba(94,64,34,.28),0 5px 14px rgba(30,40,70,.2);will-change:transform;min-height:44px;min-width:44px;display:flex;align-items:center;font-weight:700;animation:t1in .28s ease-out both}@keyframes t1in{from{opacity:0}}
 #t1 button.pin:hover{background:#fff}#t1 .pin small{font-weight:400;color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
 #t1 .pin.p-reg{padding:5px 16px 5px 6px;gap:10px;font-size:19px;border-radius:15px;text-align:left}#t1 .p-reg i{font-style:normal;width:42px;height:42px;border-radius:11px;background:var(--c);color:#fffaf0;display:grid;place-items:center;font-size:21px}#t1 .p-reg span{line-height:1.2}#t1 .p-reg small{display:block}#t1 .p-reg em{font-style:normal}
-#t1 .pin.p-isl{padding:4px 12px;flex-direction:column;justify-content:center;line-height:1.25;border:2.5px solid var(--c);font-size:16px}#t1 .pin.p-isl.done{background:#fff3cf}#t1 .p-isl .ns,#t1 #pins.short .p-isl .nf{display:none}#t1 #pins.short .p-isl .ns{display:block}
+#t1 .pin.p-isl{padding:4px 12px;flex-direction:column;justify-content:center;line-height:1.25;border:2.5px solid var(--c);font-size:16px}#t1 .pin.p-isl.done{box-shadow:0 0 0 3px var(--lamp),0 5px 14px rgba(30,40,70,.2)}#t1 .p-isl .ns,#t1 #pins.short .p-isl .nf{display:none}#t1 #pins.short .p-isl .ns{display:block}
 #t1 .pin .dots{display:flex;gap:4px;margin-top:3px}#t1 .pin .dots i{width:9px;height:9px;border-radius:50%;background:#dccfae}#t1 .pin .dots i.on{background:var(--lamp);box-shadow:0 0 0 1.5px #fff,0 0 5px var(--lamp)}#t1 .pin .dots i.core{border-radius:2px;transform:rotate(45deg) scale(.9)}
+/* 考試狀態：黃＝這次要考、灰＝考過了、紫＝不考試（還沒要考＝原來的和紙色）；一定配圖示或文字，不只靠顏色 */
+#t1 .x-now{--xb:#ffdf7e;--xf:#7a2413}#t1 .x-done{--xb:#d5dade;--xf:#3f4a55}#t1 .x-none{--xb:#e4d8fa;--xf:#533a96}#t1 .x-later{--xb:#fdf8ec;--xf:#5d5c69}
+#t1 .xt{display:inline-block;background:var(--xb);color:var(--xf);border-radius:9px;padding:1px 8px;font-size:15px;font-weight:800;white-space:nowrap;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--xf) 45%,transparent)}
+#t1 .pin.p-isl[class*=" x-"],#t1 button.pin.p-isl[class*=" x-"]:hover{background:var(--xb)}#t1 .pin .xr{display:flex;align-items:center;gap:7px}#t1 .pin .xr em{font-style:normal;font-size:14px;color:var(--xf)}#t1 #pins.short .xr em{display:none}#t1 .pin.x-done .dots i:not(.on){background:#b4bcc3}#t1 .pin.x-none .dots i:not(.on){background:#c3b1ea}#t1 .pin.x-now .dots i:not(.on){background:#d9ac3c}
+#t1 .p-reg .xt{font-size:14px;padding:0 7px;margin-top:2px}
+#t1 .row[class*=" x-"]{background:color-mix(in srgb,var(--xb) 55%,var(--washi))}#t1 .row[class*=" x-"]:hover{background:var(--xb)}#t1 .isle[class*=" x-"]{background:var(--xb)}#t1 .isle[class*=" x-"] small{color:var(--xf)}
+#t1 .xh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#t1 .xh .xt,#t1 .xl .xt{font-size:17px;padding:3px 11px}#t1 .xh small,#t1 .xl small{font-weight:700;color:var(--sub);font-size:15px}#t1 .xl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 #t1 .pin.p-unit{background:var(--c);color:#fffaf0;border-radius:6px;padding:0 13px;pointer-events:none;font-size:16px;min-height:34px}
 #t1 .pin.p-lv{padding:3px 13px 3px 4px;gap:8px;font-size:17px;border-radius:24px}#t1 .p-lv i{font-style:normal;min-width:38px;height:38px;padding:0 5px;border-radius:19px;display:grid;place-items:center;background:#ece2c8;color:var(--ink);flex:none;font-variant-numeric:tabular-nums}#t1 .p-lv.on i{background:var(--lamp);color:#3b2600}
 #t1 .pin.p-lv.now{background:var(--red);color:#fffaf0}#t1 .p-lv.now i{background:#fffaf0;color:var(--red)}#t1 .pin.p-lv.core{background:var(--ink);color:var(--washi)}#t1 .p-lv.core i{background:#4a5070;color:#ffe08a}#t1 .pin.p-lv.core.lk{background:#5b5f73;font-size:15px}#t1 .pin.p-lv.sel{outline:3px solid var(--red);outline-offset:2px}
@@ -1541,7 +1548,7 @@ function plan(g,n){let{cx,cz,cols,dx,dz,R}=g;if(g.id==='xb'&&n>1){cols=2;dx=9;dz
   let best=cols,k=fit(cols);for(let c=cols+1;c<6;c++)if(fit(c)>k+.02){best=c;k=fit(c)}
   if(k<1){cx=(B[0]+B[1])/2;cz=(B[2]+B[3])/2}return{cx,cz,cols:best,dx:dx*k,dz:dz*k,R:R*k,k}}
 /* 進度從外面抄進來（位置建好後也會再抄一次） */
-const PF=['un','sn','ul','uno','lv','pin','keys','core','ex','best','on','done','total','chest','open','left'];
+const PF=['un','sn','ul','uno','lv','pin','keys','core','xs','xi','xt','best','on','done','total','chest','open','left'];
 function takeProgress(regions){R_.forEach(r=>{const d=regions.find(x=>x.id===r.id);if(!d)return;r.done=d.done;r.total=d.total;r.nextAt=d.next||null;r.units.forEach((u,i)=>{for(const k of PF)u[k]=d.units[i][k]})})}
 takeProgress(IN.regions);
 const ISL=[],LINKS=[],PADS=[],PATHS=[];
@@ -1618,7 +1625,7 @@ function dress(d){const u=d.u,r=d.row,o=[r[4],r[5],r[6],r[8],r[9],r[10],r[11]].j
   else if(d.kind==='shrine'){const v=u.chest?1:u.open?.96:.6;tint(v,v,v);r[11]=u.chest?1:u.open?.6:.25}
   else if(d.kind==='chest')u.chest?tint(1,1,1):tint(.72,.72,.78);
   else if(d.kind==='sak')show(d.l<sakN(u));
-  else if(d.kind==='flag')show(!!u.ex);
+  else if(d.kind==='flag')show(u.xs==='now');/* 紅旗＝這次要考 */
   return o!==[r[4],r[5],r[6],r[8],r[9],r[10],r[11]].join()}
 /* 夜燈光點：固定的＋過關才亮的 */
 const lampsNow=()=>LAMPS.concat(DYN.filter(d=>d.kind==='lamp'&&d.u.on[d.l]).map(d=>[d.row[0],d.row[1]+.48,d.row[2],1]),DYN.filter(d=>d.kind==='shrine'&&d.u.open).map(d=>[d.row[0],d.row[1]+.5,d.row[2]+.5,d.u.chest?1.3:.7]));
@@ -1642,7 +1649,7 @@ ISL.forEach(I=>{const rr=rnd(Math.floor(I.s*999)+I.i*13+3),R=I.R;
     scat(big?10:4,r.tall,.45,.8,.42,.78,back);big?scat(5,['sakura'],.5,.8,.45,.68,back):scat(SAK,['sakura'],.5,.8,.45,.68,back,u);
     scat(big?16:8,r.low,.3,.84,.2,.78);scat(big?6:3,['rock'],.8,1.05,.2,.7);
     if(I.ui%2===0||big){const p=I.pads[Math.min(1,I.pads.length-1)],a=2.25;for(let t=0;t<9;t++){const aa=a+t*.35,x=I.x+Math.cos(aa)*R*.3,z=I.z+Math.sin(aa)*R*.34;if(free(x,z,.24)){put(r.pet,x,z,(rr()-.5)*.8,big?.72:.52,{ph:1+rr()*9,ao:.45});occ.push([x,z,.3]);break}}}
-    {const a=-2.62;dyn('flag',u,0,'flagRed',I.x+Math.cos(a)*R*.8,I.z+Math.sin(a)*R*.8,0,.82,{ao:.2})}
+    {const a=-2.62;dyn('flag',u,0,'flagRed',I.x+Math.cos(a)*R*.8,I.z+Math.sin(a)*R*.8,0,1.25,{ao:.2})}
     if(I.ui%3===1){const x=I.x+R*.05,z=I.z+R*.86;if(!onPath(x,z,.5))put('lanternP',x,z,0,.72,{ao:.2}),LAMPS.push([x,hAt(x,z)+.8,z,1.1])}}
   else if(I===CASTLE){put('castle',0,-.6,0,1,{ao:3.4,y:I.H});occ.push([0,-.6,3.2],[0,2.6,1.2]);put('pagoda',TOWER.x,TOWER.z,.25,.92,{ao:1.5,y:I.H});occ.push([TOWER.x,TOWER.z,1.5]);LAMPS.push([0,3,1.9,3.2],[TOWER.x,3.2,TOWER.z+.8,2.4],[0,I.H+.5,2,2]);
     put('torii',.2,5.15,0,1.25,{ao:.8});occ.push([.2,5.2,.9]);for(const s of[-1,1]){for(const z of[3.9,4.6])put('lampS',s*.85+.1,z,0,.8),LAMPS.push([s*.85+.1,I.H+.6,z,1]),occ.push([s*.85,z,.35])}
@@ -2043,15 +2050,17 @@ const panelEl=()=>document.getElementById('panel');
 const wide=()=>innerWidth>900||innerHeight<=480;
 const starTx=n=>n?`<span class="st" aria-label="${n} 顆星">${'★'.repeat(n)}</span>`:'';
 const dots=u=>`<span class="dots">${u.on.map((v,k)=>`<i class="${v?'on':''}${k===u.core?' core':''}"></i>`).join('')}</span>`;
+/* 全島名牌：這一科這次要考幾座島 */
+const xReg=r=>{const n=r.units.filter(u=>u.xs==='now').length,k=n?'now':r.units.length&&r.units.every(u=>u.xs===r.units[0].xs)?r.units[0].xs:'',u=k&&r.units.find(u=>u.xs===k);return u&&k!=='later'?`<b class="xt x-${k}">${u.xi}${n?`要考 ${n} 座島`:u.xt}</b>`:''};
 /* 名牌：html() 依現在的進度回傳 [樣式, 內容, 朗讀文字]；進度變了只換內容，不重建 */
 function pin(o,html,to){const b=document.createElement(to?'button':'div');if(to)b.onclick=()=>IN.onGo(to);b.style.display='none';IN.pins.appendChild(b);const p=Object.assign(o,{el:b,html});PINS.push(p);fillPin(p);return b}
 function fillPin(p){const[c,h,l]=p.html(),k=c+'|'+h;if(p.last===k)return;p.last=k;p.el.className='pin '+c+(p.sel?' sel':'');p.el.innerHTML=h;if(l)p.el.setAttribute('aria-label',l);p.w=0;W3.pd=1}
 function buildPins(){
   pin({k:'w',p:[0,8.6,-.6]},()=>['p-reg','<i style="background:#3f5f95">城</i><span>皇城<small><em>我的自學情況</em></small></span>'],{k:'castle'});
   if(IN.tower)pin({k:'w',p:[TOWER.x-1.6,6.4,TOWER.z]},()=>['p-reg','<i style="background:#7a5fc0">塔</i><span>百鍊之塔<small><em>基本功挑戰</em></small></span>'],{k:'tower'});
-  R_.forEach(r=>{const one=r.isl[0].R>4;pin({k:'w',p:[r.X,one?5.6:3.4,r.Z-r.D*.5+(one?2.2:1.6)]},()=>['p-reg',`<i>${r.subj[0]}</i><span>${r.subj}<em>・${r.zone}</em><small>${r.done}／${r.total} 關</small></span>`],{k:'region',r:r.id}).style.setProperty('--c',r.ui);
+  R_.forEach(r=>{const one=r.isl[0].R>4;pin({k:'w',p:[r.X,one?5.6:3.4,r.Z-r.D*.5+(one?2.2:1.6)]},()=>['p-reg',`<i>${r.subj[0]}</i><span>${r.subj}<em>・${r.zone}</em><small>${r.done}／${r.total} 關</small>${xReg(r)}</span>`],{k:'region',r:r.id}).style.setProperty('--c',r.ui);
     const grp={};r.units.forEach((u,i)=>{const I=u.I,no=u.uno,c=no?UC[(no-1)%4]:r.ui;if(no)(grp[no]=grp[no]||[]).push(I);
-      pin({k:'r',r:r.id,p:[I.x,.2,I.z+I.R*.98]},()=>['p-isl'+(u.done===u.total?' done':''),`<span class="nf">${u.un}</span><span class="ns">${u.sn}</span>${dots(u)}`,`${u.un}，完成 ${u.done}／${u.total} 關`],{k:'island',r:r.id,u:i}).style.setProperty('--c',c);
+      pin({k:'r',r:r.id,p:[I.x,.2,I.z+I.R*.98]},()=>['p-isl'+(u.done===u.total?' done':'')+(u.xs?' x-'+u.xs:''),`<span class="nf">${u.un}</span><span class="ns">${u.xs&&u.xs!=='later'?u.xi:''}${u.sn}</span><span class="xr">${u.xt&&u.xs!=='later'?`<em>${u.xi}${u.xt}</em>`:''}${dots(u)}</span>`,`${u.un}，${u.xt?u.xt+'，':''}完成 ${u.done}／${u.total} 關`],{k:'island',r:r.id,u:i}).style.setProperty('--c',c);
       I.pads.forEach(p=>pin({k:'i',r:r.id,u:i,l:p.k,ax:p.core?0:Math.cos(p.a),p:p.core?[p.x,p.y+1.75*(I.R>4?1.15:.85*I.pk),p.z]:[p.x+Math.cos(p.a)*.42,p.y-.02,p.z+.5*Math.max(0,1-Math.abs(Math.cos(p.a)))+.12]},
         ()=>{const n=nextOf(r),now=n&&n.p===p,lk=p.core&&!u.open;return['p-lv'+(u.on[p.k]?' on':'')+(now?' now':'')+(p.core?' core':'')+(lk?' lk':''),`<i>${p.core?'心':u.keys[p.k]}</i>${lk?`🔒 島心試煉，還差 ${u.left} 關`:u.pin[p.k]}${starTx(u.best[p.k])}`]},{k:'level',r:r.id,u:i,l:p.k}))});
     Object.entries(grp).forEach(([n,Is])=>{const x=Math.min(...Is.map(I=>I.x)),z=Is.reduce((a,I)=>a+I.z,0)/Is.length;pin({k:'r',r:r.id,p:[x-4.6,.3,z]},()=>['p-unit',Is[0].u.ul]).style.setProperty('--c',UC[(n-1)%4])})})}
@@ -2181,16 +2190,28 @@ const THEME={
 };
 const SUBJ_ORDER=['國語','數學','社會','自然','英語','校本'];
 
-const DATA={index:null,books:{},bad:{},examDone:{}};
+const DATA={index:null,books:{},bad:{},exams:{}};
 /* 頁首已經先抓的（PRE）只用一次；沒抓到就照常再抓 */
 async function getJSON(url){const P=window.PRE||{},p=P[url];delete P[url];const r=(p&&await p)||await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
 async function loadIndex(){DATA.index=await getJSON(DATA_BASE+'index.json');return DATA.index}
 async function loadBook(code){if(!/^[a-z0-9-]+$/.test(code))throw new Error('題本代碼不對');
   if(DATA.books[code])return DATA.books[code];try{const b=await getJSON(DATA_BASE+code+'.json');delete DATA.bad[code];return DATA.books[code]=b}catch(e){DATA.bad[code]=true;throw e}}
-/* 定期評量考完了沒：讀班網行事曆（type＝考試、標題含期中／期末），讀不到就當沒考 */
-async function loadExams(){try{const cal=await getJSON(DATA_BASE+'../calendar.json'),now=todayStr();
-  for(const e of cal){if(e.type!=='考試')continue;const k=/期中/.test(e.title)?'期中':/期末/.test(e.title)?'期末':null;
-    if(k&&(e.endDate||e.date)<now)DATA.examDone[k]=true}}catch(e){}}
+/* 定期評量的日子：讀班網行事曆（type＝考試、標題含期中／期末），上下學期分開記，例：DATA.exams['上期中'] */
+async function loadExams(){try{setExams(await getJSON(DATA_BASE+'../calendar.json'))}catch(e){}}
+function setExams(cal){for(const e of cal){if(e.type!=='考試')continue;const k=/期中/.test(e.title)?'期中':/期末/.test(e.title)?'期末':null,m=+String(e.date).slice(5,7);
+  if(k&&m)DATA.exams[(m>=8||m===1?'上':'下')+k]={s:e.date,e:e.endDate||e.date}}}
+/* 考試狀態：now＝這次要考、done＝考過了、later＝還沒要考（前面還有別的評量）、none＝不考試（校本）。
+   行事曆讀不到、或題本沒填，就回空字串：畫面不標，不可以猜 */
+const EXAM={now:['🚩','這次要考'],done:['✓','考過了'],later:['⏳','還沒要考'],none:['🎈','不考試']};
+const examAt=(sem,ex)=>DATA.exams[String(sem).slice(-1)+ex];
+function examState(sem,ex,today=todayStr()){if(!ex)return'';if(!/^期[中末]$/.test(ex))return'none';const x=examAt(sem,ex);if(!x)return'';
+  if(x.e<today)return'done';return Object.values(DATA.exams).some(y=>y.e>=today&&y.s<x.s)?'later':'now'}
+/* 一座島的狀態：有一關這次要考就算這次要考；有一關不確定就不標 */
+function setExam(u){const L=u.exam.filter((_,i)=>!(u.virt&&i===u.core)).map(e=>examState(u.sem,e)),k=L.includes('')?'':['now','later','done','none'].find(k=>L.includes(k))||'';
+  u.xs=k;[u.xi,u.xt]=EXAM[k]||['','']}
+const dayTx=d=>+d.slice(5,7)+'/'+ +d.slice(8,10);
+/* 「期末考 1/12～1/13」 */
+const examTx=(sem,ex)=>{const x=examAt(sem,ex);return x?ex+'考 '+dayTx(x.s)+(x.e>x.s?'～'+dayTx(x.e):''):''};
 function todayStr(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10)}
 
 /* 每科選哪一本：記在這台載具；沒選過就用最後一本（學期最新） */
@@ -2218,11 +2239,11 @@ function buildRegions(){
     const units=islands.map((isl,i)=>{const real=isl.levels||[],no=uno(isl),ul=no?esc(zhNum(no)+'、'+isl.name):'';
       /* P3 §3.1 島心：國語＝第 5 關「評量複習」原地升格；數學社會＝虛擬島心 <島>-0（排在各關之後，從各關題池抽題） */
       const core=islandCore(isl),lvs=core.virtual&&real.length?[...real,{code:core.key,name:'島心試煉',exam:'',slots:[]}]:real,ci=lvs.findIndex(l=>l.code===core.key);
-      return{n:esc(isl.name),un:esc(unitName(subj,isl)),sn:esc(shortName(subj,unitName(subj,isl),isl.name)),uno:no,ul,u:ul||'第 '+esc(isl.id)+' 單元',lm:T.lm[i%T.lm.length],
+      const o={sem:b.semester,n:esc(isl.name),un:esc(unitName(subj,isl)),sn:esc(shortName(subj,unitName(subj,isl),isl.name)),uno:no,ul,u:ul||'第 '+esc(isl.id)+' 單元',lm:T.lm[i%T.lm.length],
         lv:lvs.map(l=>esc(l.name)),pin:lvs.map((l,k)=>k===ci?'島心試煉':esc(String(l.name).split('・').pop())),codes:lvs.map(l=>l.code),
         keys:lvs.map(l=>shortKey(b.code,l.code)),exam:lvs.map(l=>l.exam||''),slots:lvs.map(l=>l.slots||[]),
         core:ci,virt:core.virtual,coreLv:core.levels,isl:{id:isl.id,levels:real.map(l=>({code:shortKey(b.code,l.code),name:l.name}))},
-        ex:real.length>0&&real.every(l=>DATA.examDone[l.exam]),best:[],on:[],done:0,total:lvs.length,chest:false,open:false,left:0}});
+        best:[],on:[],done:0,total:lvs.length,chest:false,open:false,left:0};setExam(o);return o});
     return{id:T.id,name:esc(subj),subj,zone:T.zone,style:T.style,ang:T.ang,c:T.c,ui:T.ui,gl:T.gl,per:1,
       book:b.code,bookTitle:esc(b.title),units,done:0,total:units.reduce((a,u)=>a+u.total,0)}}).filter(Boolean)}
 /* save＝{題本代碼: decodeSave() 的形狀} */
@@ -2233,8 +2254,8 @@ function applyProgress(R,save){R.forEach(r=>{const m=save[r.book]||{lv:{}};
   /* 這一科的下一關（全站只有這一套，地圖的貓頭鷹、「接著玩」、今日任務都看它）；島心還沒開放就先跳過 */
   r.next=null;const k=nextLevelKey(r.units.flatMap(u=>u.keys.filter((_,i)=>i!==u.core||u.open)),m.lv);
   if(k)for(let u=0;u<r.units.length;u++){const l=r.units[u].keys.indexOf(k);if(l>=0){r.next={u,l};break}}})}
-/* 行事曆比地圖晚到時補上「考過了」（紅旗） */
-function applyExams(R){R.forEach(r=>r.units.forEach(u=>{const real=u.exam.filter((_,i)=>!(u.virt&&i===u.core));u.ex=real.length>0&&real.every(e=>DATA.examDone[e])}))}
+/* 行事曆比地圖晚到時補上考試狀態 */
+function applyExams(R){R.forEach(r=>r.units.forEach(setExam))}
 
 /* ===== map.js ===== */
 
@@ -2319,7 +2340,7 @@ function drawRegion(r){const U=r.units,n=U.length,rows=n>8?3:n>5?2:1,cols=Math.c
   const pos=U.map((u,i)=>{const row=Math.floor(i/cols),k=i%cols,cc=row%2?cols-1-k:k,w=920/cols;return[40+w*(cc+.5),rows>2?125+row*185:rows>1?215+row*250:330+(i%2?40:-40)]});
   s+=`<path d="M${pos.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0)).join('L')}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>`;
   U.forEach((u,i)=>{const[x,y]=pos[i],rx=n>5?74:100,ry=n>5?50:66,gl=r.gl.slice((i%2),(i%2)+4);u.x=x;u.y=y;
-    s+=`<g class="hit" data-go="island" data-r="${r.id}" data-u="${i}" tabindex="0" role="button" aria-label="${u.n}">`+land(x,y,rx,ry,r.c,i*19+r.ang+400,r.lock)+scatter(x,y,rx*.9,ry*.75,gl,r.c,n>5?6:9,i*23+r.ang+900,.9,u.lm)+label(x,y+ry+26,u.un,r.lock?u.u:`${u.u}・${u.done}／${u.total} 關`)+`</g>`});
+    s+=`<g class="hit" data-go="island" data-r="${r.id}" data-u="${i}" tabindex="0" role="button" aria-label="${u.n}${u.xt?'，'+u.xt:''}">`+land(x,y,rx,ry,r.c,i*19+r.ang+400,r.lock)+scatter(x,y,rx*.9,ry*.75,gl,r.c,n>5?6:9,i*23+r.ang+900,.9,u.lm)+label(x,y+ry+26,u.un,r.lock?u.u:`${u.xt?u.xi+' '+u.xt:u.u}・${u.done}／${u.total} 關`,{now:'#ffd166',done:'#b9c3d6',none:'#dcc8ff'}[u.xs])+`</g>`});
   svg.innerHTML=s}
 
 function drawIsland(r,ui){const u=r.units[ui],L=u.lv,n=L.length;let s=sea+starfield(21)+`<ellipse cx="500" cy="350" rx="470" ry="290" fill="url(#g)" opacity=".8"/>`+land(500,350,400,215,r.c,ui*19+r.ang+400)+scatter(500,300,380,150,r.gl,r.c,34,ui*41+r.ang,1.25)+at(500,250,3.2,GL[u.lm](r.c));
@@ -2638,7 +2659,7 @@ function pCastleV2(){const t=totalsAll(),today=todayStr(),decks=R.map(r=>({r,d:d
    +(TWR.on()?(()=>{const t=TWR.sum();return`<button class="ringbtn" id="toTower" aria-label="百鍊之塔：各階合計已過 ${t.p} 層，可挑戰 ${t.n} 層">${ringBox(t.n?t.p/t.n:0,'var(--lamp)',t.p+'／'+t.n,'百鍊之塔',t.p?'三階已過 '+t.p+' 層':'還沒挑戰')}</button>`})():ringBox(0,'var(--lamp)','🔒','百鍊之塔','暫時關閉'))
    +ringBox(isl.length?chests/isl.length:0,'#8f7be0',chests+'／'+isl.length,'島心試煉',`寶箱已開 ${chests}／${isl.length} 個`);
   const cons=R.map(r=>`<div class="crow"><span class="sj" style="color:${r.ui}">${r.name}</span><div class="isles">`+r.units.map((u,ui)=>
-    `<button class="isle" data-isle="${r.id}|${ui}" title="${u.un}" aria-label="${r.name}${u.un}：${u.done}／${u.total} 關${u.chest?'，寶箱已開':''}"><span class="dots">${u.best.map((v,i)=>`<i class="dot${i===u.core?' dia'+(u.open?'':' lk'):''}${v?' s'+v:''}"></i>`).join('')}${u.chest?'🎁':''}</span><small>${isleShort(r,u)}</small></button>`).join('')+'</div></div>').join('');
+    `<button class="isle${u.xs?' x-'+u.xs:''}" data-isle="${r.id}|${ui}" title="${u.un}" aria-label="${r.name}${u.un}：${u.xt?u.xt+'，':''}${u.done}／${u.total} 關${u.chest?'，寶箱已開':''}"><span class="dots">${u.best.map((v,i)=>`<i class="dot${i===u.core?' dia'+(u.open?'':' lk'):''}${v?' s'+v:''}"></i>`).join('')}${u.chest?'🎁':''}</span><small>${u.xs&&u.xs!=='later'?u.xi:''}${isleShort(r,u)}</small></button>`).join('')+'</div></div>').join('');
   const row=(r,k,due)=>{const c=APP.card(r.book,k);return`<li class="dk"><span><b>${esc(c.name)}</b><small>${r.name}・${due?'7 天到了，確認一次':'待複習'}</small></span><button class="btn" data-card="${r.book}|${k}|${due?1:0}">${due?'確認':'再挑戰'}</button></li>`};
   const list=decks.flatMap(({r,d})=>[...d.due.map(k=>row(r,k,1)),...d.todo.map(k=>row(r,k,0))]).join('');
   const stories=R.map(r=>{const m=APP.m(r.book),bk=DATA.books[r.book];if(!bk)return'';const got=bk.stories.filter(s=>m.sc.includes(APP.short(r.book,s.level)));
@@ -2647,6 +2668,7 @@ function pCastleV2(){const t=totalsAll(),today=todayStr(),decks=R.map(r=>({r,d:d
    <h3>我的三種練習</h3><div class="rings">${rings}</div><p class="mut">累計 ${t.stars} ★・完成 ${t.completed} 關</p>
    <h3>我的星座圖</h3><p class="mut">一點＝一關、一串＝一座島；點一串就飛過去。</p><div class="cons">${cons}</div>
    <div class="lgd"><span><i class="dot"></i>還沒過</span><span><i class="dot s1"></i>1 星</span><span><i class="dot s2"></i>2 星</span><span><i class="dot s3"></i>3 星</span><span><i class="dot dia"></i>島心</span></div>
+   <div class="lgd">${['now','later','done','none'].filter(k=>R.some(r=>r.units.some(u=>u.xs===k))).map(xTag).join('')}</div>
    <h3>各科進度</h3><div class="rows">${R.map(r=>`<button class="row" data-reg="${r.id}" style="--c:${r.ui}"><i class="sj">${r.subj[0]}</i><span>${r.bookTitle}${bar(r.total?r.done/r.total*100:0,r.ui)}</span><small>${r.done}／${r.total} 關</small></button>`).join('')}</div>
    ${weekHTML(today)}
    <h3>🃏 秘笈卡冊</h3><div class="stacks"><div class="stk"><b>${nT}</b>待複習</div><div class="stk"><b>${nD}</b>7 天後確認${nDue?`<small>今天到期 ${nDue} 張</small>`:''}</div><div class="stk"><b>${nO}</b>已克服</div></div>
@@ -2663,18 +2685,25 @@ const badHTML=book=>DATA.bad[book]?'<div class="trial-note">這一科的題目�
 function retryBook(book){toast('重新讀取中…');loadBook(book).then(refresh,()=>toast('還是讀不到，請檢查網路後再試'))}
 const dotsOf=u=>`<span class="dots">${u.best.map((v,i)=>`<i class="dot${i===u.core?' dia'+(u.open?'':' lk'):''}${v?' s'+v:''}"></i>`).join('')}${u.chest?'🎁':''}</span>`;
 const starsOf=n=>n?`<span class="st" aria-label="${n} 顆星">${'★'.repeat(n)+'☆'.repeat(3-n)}</span>`:'';
+/* 考試狀態的小牌子：顏色＋圖示＋文字，三樣一起，不只靠顏色 */
+const xTag=k=>k?`<b class="xt x-${k}">${EXAM[k].join(' ')}</b>`:'';
+const XNOTE={now:'先練這些',later:'還沒輪到，可以先預習',done:'想複習再來',none:'自己闖關練功'};
+/* 小島清單：這次要考的排最前面，其他依序往下；沒有考試資料就照原樣一整串 */
+function isleRows(r,nx){const row=(u,i,p)=>`${u.ul&&(!p||p.uno!==u.uno)?`<div class="uh">${u.ul}</div>`:''}<button class="row${u.done===u.total?' on':nx&&nx.u===i?' now':''}${u.xs?' x-'+u.xs:''}" data-u="${i}"><i>${i+1}</i><span>${u.un}${dotsOf(u)}</span><small>${u.done}／${u.total} 關</small></button>`;
+  return['now','later','done','none',''].map(k=>{const L=r.units.map((u,i)=>[u,i]).filter(([u])=>u.xs===k);if(!L.length)return'';
+    const dt=k==='now'||k==='later'?[...new Set(L.flatMap(([u])=>u.exam.filter(e=>e&&examState(u.sem,e)===k).map(e=>examTx(u.sem,e))))].join('、'):'';
+    return`${k?`<h3 class="xh">${xTag(k)}<small>${dt||XNOTE[k]}</small></h3>`:'<h3>小島</h3>'}<div class="rows">${L.map(([u,i],n)=>row(u,i,n&&L[n-1][0])).join('')}</div>`}).join('')}
 function pRegion(r){const bs=DATA.index.books.filter(b=>b.subject===r.subj),nx=r.next;
   panel.innerHTML=`<h2>${r.name}・${r.zone}</h2><p class="mut">${r.bookTitle}｜${r.units.length} 座小島・${r.done}／${r.total} 關</p>${bar(r.total?r.done/r.total*100:0,r.ui)}${badHTML(r.book)}`
   +(bs.length>1?`<h3>換一本題本</h3><div class="books">${bs.map(b=>`<button class="btn${b.code===r.book?' on':' ghost'}" aria-pressed="${b.code===r.book}" data-bk="${esc(b.code)}">${esc(b.title)}</button>`).join('')}</div>`:'')
-  +`<h3>小島</h3><div class="rows">${r.units.map((u,i)=>`${u.ul&&(!i||r.units[i-1].uno!==u.uno)?`<div class="uh">${u.ul}</div>`:''}<button class="row${u.done===u.total?' on':nx&&nx.u===i?' now':''}" data-u="${i}"><i>${i+1}</i><span>${u.un}${dotsOf(u)}</span><small>${u.done}／${u.total} 關${u.ex?'<br>已考過':''}</small></button>`).join('')}</div>`
-  +(r.units.some(u=>u.ex)?'<p class="mut">🚩 紅旗＝考過的範圍，複習用。</p>':'');
+  +isleRows(r,nx);
   const g=$('#again');if(g)g.onclick=()=>retryBook(r.book);
   panel.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>go({k:'island',r:r.id,u:+b.dataset.u}));
   /* 換題本＝地圖要重排，整頁重新載入最單純（試玩進度存在分頁裡，不會掉），回來還停在這一科 */
   panel.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{if(b.dataset.bk===r.book)return;setBookOf(r.subj,b.dataset.bk);MAP.reload({k:'region',r:r.id})})}
 function pIsland(r,ui){const u=r.units[ui],nx=r.next&&r.next.u===ui?r.next.l:-1;
   const row=i=>{const c=i===u.core;return`<button class="row${u.on[i]?' on':i===nx?' now':''}${c?' core':''}" data-l="${i}" aria-label="${c?coreTitle(u):u.keys[i]+' '+u.lv[i]}"><i>${c?'心':u.keys[i]}</i><span>${c?coreTitle(u):u.pin[i]}</span>${c&&!u.open?`<small>🔒 還差 ${u.left} 關</small>`:starsOf(u.best[i])||`<small>${i===nx?'下一關':'未挑戰'}</small>`}</button>`};
-  panel.innerHTML=`<h2>${u.un}</h2><p class="mut">${r.name}・${u.u}｜${u.done}／${u.total} 關${u.ex?'・評量考過（複習用）':''}</p>${bar(u.total?u.done/u.total*100:0,r.ui)}
+  panel.innerHTML=`<h2>${u.un}</h2><p class="mut">${r.name}・${u.u}｜${u.done}／${u.total} 關</p>${u.xs?`<p class="xl">${xTag(u.xs)}<small>${XNOTE[u.xs]}</small></p>`:''}${bar(u.total?u.done/u.total*100:0,r.ui)}
    <h3>🏮 島嶼點燈</h3><div class="rows">${u.lv.map((_,i)=>i===u.core?'':row(i)).join('')}</div>
    ${u.core>=0?`<h3>島心與寶箱</h3><div class="rows">${row(u.core)}</div>`:''}
    <button class="lnk" id="toChest">${u.chest?'🎁 寶箱打開了！':'🎁 島心試煉七盞全金，寶箱就會打開。'}</button>
@@ -2689,13 +2718,13 @@ function lvCtx(r,ui,li){const u=r.units[ui],bk=DATA.books[r.book],code=u.codes[l
   return{book:r.book,key:u.keys[li],code,subj:r.id,crumb:`${r.name}區・${u.un}`,title:isCore?coreTitle(u):u.keys[li]+' '+u.lv[li],slots:u.slots[li],
     questions:bk.questions,story:bk.stories.find(s=>s.level===code)||null,islandKeys:u.keys,isl:u.isl,isCore,
     coreLv:virt?u.coreLv:null,slotsOf,src:''}}
-function pLevel(r,ui,li){const u=r.units[ui],m=APP.m(r.book),rec=m.lv[u.keys[li]]||[0,0,0],bk=DATA.books[r.book],isCore=li===u.core,ok=!!bk&&APP.ready;
+function pLevel(r,ui,li){const u=r.units[ui],m=APP.m(r.book),rec=m.lv[u.keys[li]]||[0,0,0],bk=DATA.books[r.book],isCore=li===u.core,ok=!!bk&&APP.ready,lx=isCore&&u.virt?u.xs:examState(u.sem,u.exam[li]);
   if(isCore&&!u.open){panel.innerHTML=`<h2>${coreTitle(u)}</h2><p class="mut">${r.name}・${u.un}</p><p>🔒 這座島其他的關都過關（至少 1 星），島心試煉就會開放。</p><p><b>還差 ${u.left} 關</b></p>
      <p class="mut">島心試煉七盞全金，就能打開這座島的寶箱。</p>`;return}
   const kps=bk?bk.kps.filter(k=>isCore&&u.virt?u.coreLv.includes(k.level):k.level===u.codes[li]):[];
   /* 換載具接續：存檔裡有這一關答到一半的 mid → 「繼續上次（第 N 題）」 */
   const rs=APP.rec()&&ok&&m.mid&&m.mid.k===u.keys[li]?resumeOf(m.mid,bk.questions,u.codes[li],isCore&&u.virt?u.coreLv:null):null;
-  panel.innerHTML=`<h2>${isCore?coreTitle(u):u.keys[li]+' '+u.lv[li]}</h2><p class="mut">${r.name}・${u.un}${/^期[中末]$/.test(u.exam[li])?'・'+esc(u.exam[li])+'評量範圍':u.exam[li]?'・'+esc(u.exam[li]):''}</p>
+  panel.innerHTML=`<h2>${isCore?coreTitle(u):u.keys[li]+' '+u.lv[li]}</h2><p class="mut">${r.name}・${u.un}</p>${lx?`<p class="xl">${xTag(lx)}<small>${examTx(u.sem,u.exam[li])||XNOTE[lx]}</small></p>`:''}
    ${rs?`<button class="btn go" id="resume">⏯ 繼續上次（${rs.n>=rs.plan.length?'看結果':'第 '+midSlot(m.mid)+' 題'}）</button> `:''}${ok?`<button class="btn go${rs?' ghost':''}" id="enter">▶ ${rs?'重新開始':'進入這一關'}</button>`:badHTML(r.book)||'<button class="btn go" id="enter" disabled>題目準備中…</button>'}
    <p>${rec[0]?`最高紀錄 ${'★'.repeat(rec[0])+'☆'.repeat(3-rec[0])}・挑戰 ${rec[2]} 次${rec[1]?'・曾經七盞全金':''}`:'還沒挑戰過'}</p>
    ${kps.length?`<h3>${isCore?'這座島':'這一關'}的學習重點</h3><ul>${kps.map(k=>`<li>${esc(k.name)}</li>`).join('')}</ul>`:''}

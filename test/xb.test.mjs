@@ -98,6 +98,7 @@ test("前台程式：是非題兩鈕、看圖題讀 lessons 圖片、島標四�
   assert.match(g, /q\.type==='是非'\?tfHTML\(\)/);
   assert.match(g, /q\.materialType==='圖片'/);
   assert.match(d, /return UP\+'\.\.\/lessons\/study-orbit\/'/);
-  assert.match(a, /\/\^期\[中末\]\$\/\.test\(u\.exam\[li\]\)/);
+  assert.match(d, /if\(!\/\^期\[中末\]\$\/\.test\(ex\)\)return'none'/);
+  assert.ok(!/評量範圍/.test(a), "考試狀態一律用 EXAM 的說法");
   assert.ok(!/LETTER\[st\.sel\]/.test(g), "選項代表的字一律用 optKey");
 });
