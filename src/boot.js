@@ -42,12 +42,12 @@ function backView(){const v=SS.get('so-view');SS.del('so-view');if(!v||typeof v!
   const r=R.find(x=>x.id===v.r),u=r&&r.units[v.u];if(!r)return{k:'world'};if(!u)return{k:'region',r:r.id};return v.k==='level'&&v.l in u.keys?{k:'level',r:r.id,u:v.u,l:v.l}:{k:'island',r:r.id,u:v.u}}
 async function boot(){const msg=$('#loading');G8.setLabel();addEventListener('pointerdown',()=>{if(G8.snd)G8.unlock()},{once:true});drawSegs();
   try{const exams=loadExams(),me=API.init();
-    /* 行事曆只影響紅旗，最多等 1.2 秒，晚到再補 */
+    /* 行事曆影響考試狀態與「接著玩」，最多等 1.2 秒，晚到再補 */
     let late=true;await Promise.all([loadIndex(),Promise.race([exams.then(()=>{late=false}),sleep(1200)])]);
     R=buildRegions();
     if(!R.length){msg.textContent='目前還沒有開放的題本，請等老師準備好。';return}
     applyProgress(R,APP.save);BOOTED=true;go(backView());await sleep(0); /* 先讓按鈕畫出來，再做重的 */
-    if(late)exams.then(()=>{applyExams(R);MAP.update();refresh()});
+    if(late)exams.then(()=>{applyExams(R);applyProgress(R,APP.save);MAP.update();refresh()});
     /* 登入狀態與存檔 → 補上進度 → 向伺服器拉最新的 */
     me.then(()=>{APP.restore();APP.ready=true;APP.afterPlay();acctUI();API.start()});
     /* 用得到的那幾本題目；一本讀不到只影響那一科 */

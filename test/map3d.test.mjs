@@ -20,14 +20,14 @@ const books = fs.existsSync(IDX) ? JSON.parse(fs.readFileSync(IDX, "utf8")).book
 
 /* data.js 是瀏覽器腳本：給它需要的規則函式後取出要測的幾支 */
 const D = new Function(...Object.keys(rules), "location", "localStorage", "fetch",
-  src("data.js") + ";return{DATA,THEME,SUBJ_ORDER,buildRegions,applyProgress,applyExams,setExams,examState,examTx,EXAM}")(...Object.values(rules), { search: "" }, { getItem: () => null }, () => { throw new Error("不可連網"); });
+  src("data.js") + ";return{DATA,THEME,SUBJ_ORDER,buildRegions,applyProgress,applyExams,setExams,examState,examTx,EXAM,nextOfBook,nextRegion}")(...Object.values(rules), { search: "" }, { getItem: () => null }, () => { throw new Error("不可連網"); });
 const regionsOf = (bs, save = {}) => { D.DATA.index = { books: bs }; const R = D.buildRegions(); D.applyProgress(R, save); return R; };
 /* 進度：fn(關序, 島序, 單元) → 星數 */
 const saveOf = (R, fn) => Object.fromEntries(R.map((r) => [r.book, { lv: Object.fromEntries(r.units.flatMap((u, i) => u.keys.map((k, l) => [k, [fn(l, i, u, r), fn(l, i, u, r) === 3 ? 1 : 0, 1]]).filter((x) => x[1][0]))) }]));
 /* 組出場景（不含 WebGL）：跟 build.py 接的順序一樣 */
 const scene = (R, next) => new Function("IN", "W3", ["geo", "props", "world", "life"].map((f) => src(`map3d/${f}.js`)).join("\n")
   + ";return{INST,ISL,PATHS,ACT,R_,CASTLE,DYN,dress,takeProgress,setNext,shoreR,lampsNow,nextOf,next:()=>NEXT,lifeStep}")({ regions: R, next }, { guide: null });
-const nextIn = (R) => { const r = R.find((r) => r.next); return r ? { r: r.id, ...r.next } : null; };
+const nextIn = (R) => { const r = D.nextRegion(R); return r ? { r: r.id, ...r.next } : null; };
 /* 所有零件的位置（隨進度變的大小、顏色不算） */
 const places = (s) => { const dyn = new Set(s.DYN.map((d) => d.key + d.i));
   return createHash("md5").update(JSON.stringify([Object.keys(s.INST).sort().map((k) => [k, s.INST[k].map((q, i) => (dyn.has(k + i) ? [q[0], q[1], q[2], q[3], q[7]] : q))]), s.PATHS, s.ACT.map((a) => [a.k, a.mode, a.x, a.z, a.rot, a.seed])])).digest("hex"); };
@@ -64,8 +64,8 @@ test("下一關：全站同一支；貓頭鷹不站到還沒開放的島心", ()
     R.forEach((r, i) => { if (!r.next) return; const u = r.units[r.next.u], p = s.nextOf(s.R_[i]);
       assert.ok(!u.on[r.next.l]); if (r.next.l === u.core) assert.ok(u.open); assert.equal(p.l, r.next.l); assert.equal(p.ui, r.next.u); });
   }
-  assert.match(src("app.js"), /function findNext\(\)\{for\(const r of R\)if\(r\.next\)/);
-  assert.equal((src("app.js") + src("boot.js") + src("map3d/view.js") + src("map3d/world.js")).match(/nextLevelKey\(/g).length, 1, "只有今日任務可以另外呼叫 nextLevelKey");
+  assert.match(src("app.js"), /function findNext\(\)\{const r=nextRegion\(R\)/); assert.match(src("app.js"), /isNext:!!r&&nextOfBook\(r,m\.lv\)\.k===LV\.key/);
+  assert.equal((src("app.js") + src("boot.js") + src("map3d/view.js") + src("map3d/world.js")).match(/nextLevelKey\(/g), null, "下一關只在 data.js nextOfBook 算");
 });
 
 test("四科輪流拿掉一科：照樣排得出來、居民走得動", () => {
@@ -147,3 +147,39 @@ test("考試狀態不只靠顏色：四種都有圖示與文字，三個底色�
 test("手機深色模式：頁面宣告只用淺色，瀏覽器不自動改色", () => {
   assert.match(src("shell.html"), /<meta name="color-scheme" content="only light">/); assert.match(src("style.css"), /:root\{color-scheme:only light\}/);
 });
+
+/* ---------- 「接著玩」「今日任務・前進」先帶去這次要考的島 ---------- */
+{
+  /* 仿四上題本：國語兩課期中、兩課期末（第 5 關＝島心），數學期中期末各一單元，校本不考 */
+  const isl = (id, n, exam, last) => ({ id: String(id), name: "單元" + id, levels: Array.from({ length: n }, (_, k) => ({ code: `z-${id}-${k + 1}`, name: k + 1 === n && last ? "課・評量複習" : "課・關" + (k + 1), exam })) });
+  const BK = [["國語", [isl(1, 5, "期中", 1), isl(2, 5, "期中", 1), isl(3, 5, "期末", 1), isl(4, 5, "期末", 1)]], ["數學", [isl(1, 3, "期中"), isl(2, 3, "期末")]], ["校本", [isl(1, 5, "四上")]]]
+    .map(([subject, islands], i) => ({ code: "b" + i, subject, semester: "4上", title: subject, structure: { islands: islands.map((x) => ({ ...x, levels: x.levels.map((l) => ({ ...l, code: l.code.replace("z-", `b${i}-`) })) })) } }));
+  const at = (day, cal, pass) => { /* pass(科, 單元序, 考試狀態) → 這座島全過 */
+    const Real = Date, t = Real.parse(day + "T04:00:00Z"); globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return t; } };
+    try { D.DATA.exams = {}; D.setExams(cal); D.DATA.index = { books: BK }; const R = D.buildRegions(), save = {};
+      R.forEach((r) => { save[r.book] = { lv: {} }; r.units.forEach((u, i) => pass(r.subj, i, u.xs) && u.keys.forEach((k) => { save[r.book].lv[k] = [3, 1, 1]; })); });
+      D.applyProgress(R, save); const r = D.nextRegion(R); return { R, save, to: r && [r.subj, r.next.u, r.next.l].join() };
+    } finally { globalThis.Date = Real; } };
+  test("接著玩：期末前先去期末範圍第一個還沒過的關，每一科的貓頭鷹也一樣", () => {
+    const { R, to } = at("2026-12-25", CAL, () => false); assert.equal(to, "國語,2,0");
+    assert.deepEqual(R.map((r) => [r.subj, r.next.u, r.next.now].join()), ["國語,2,true", "數學,1,true", "校本,0,false"]);
+    assert.equal(at("2026-10-10", CAL, () => false).to, "國語,0,0"); // 期中前＝從第一課
+    assert.equal(at("2027-01-13", CAL, () => false).to, "國語,2,0"); // 考試最後一天仍算
+  });
+  test("接著玩：一科的範圍過完換下一科；全部範圍都過了才照課次順序", () => {
+    assert.equal(at("2026-12-25", CAL, (s, i, x) => s === "國語" && x === "now").to, "數學,1,0");
+    assert.equal(at("2026-12-25", CAL, (s, i, x) => x === "now").to, "國語,0,0");
+    assert.equal(at("2026-12-25", CAL, () => true).to, null);
+  });
+  test("接著玩：1/14 起、行事曆讀不到，都照課次順序", () => {
+    assert.equal(at("2027-01-14", CAL, () => false).to, "國語,0,0");
+    assert.equal(at("2026-12-25", [], () => false).to, "國語,0,0");
+    assert.equal(at("2026-12-25", [], (s, i) => s === "國語" && i === 0).to, "國語,1,0");
+  });
+  test("接著玩：範圍內的島心還沒開放就跳過，開放後才帶去", () => {
+    const { R } = at("2026-12-25", CAL, () => false), zh = R[0], u = zh.units[2], lv = {};
+    const D2 = Date.now; Date.now = () => Date.parse("2026-12-25T04:00:00Z");
+    try { u.keys.forEach((k, i) => { if (i !== 1 && i !== u.core) lv[k] = [1, 0, 1]; }); assert.equal(D.nextOfBook(zh, lv).k, u.keys[1]);
+      lv[u.keys[1]] = [1, 0, 1]; assert.equal(D.nextOfBook(zh, lv).k, u.keys[u.core]); } finally { Date.now = D2; }
+  });
+}

@@ -11,9 +11,9 @@ const APP={me:null,paused:false,ready:false,save:{}, /* ready＝登入狀態與�
   /* 換載具接續：每答完一題記一次 mid（只在登入時送） */
   midSet(LV,mid){if(!this.rec())return;this.m(LV.book).mid=mid;this.persist(LV.book);API.setMid(LV.book,mid)},
   /* 今日任務來源（§1 第 4 項）：n 下一關／r 複習（沒有卡要複習時，重玩沒到 3 星的關）／f 自選 */
-  taskOf(LV,m,before){const r=R.find(x=>x.book===LV.book),keys=r?r.units.flatMap(u=>u.keys):[],today=todayStr();
+  taskOf(LV,m,before){const r=R.find(x=>x.book===LV.book),today=todayStr();
     const hasDue=R.some(x=>{const d=deckOf(this.m(x.book),today);return d.todo.length+d.due.length>0});
-    return taskSrc(this.me.today.done,{isNext:nextLevelKey(keys,m.lv)===LV.key,before,hasDue})},
+    return taskSrc(this.me.today.done,{isNext:!!r&&nextOfBook(r,m.lv).k===LV.key,before,hasDue})},
   best(LV){return(this.m(LV.book).lv[LV.key]||[0])[0]},
   short(book,code){return code.indexOf(book+'-')===0?code.slice(book.length+1):code},
   setCard(book,code,st){const m=this.m(book),k=this.short(book,code),t=todayStr();
@@ -50,8 +50,8 @@ const APP={me:null,paused:false,ready:false,save:{}, /* ready＝登入狀態與�
 /* ---------- 側欄（範本的示意文字換成真資料） ---------- */
 const bar=(v,c)=>`<div class="bar"><i style="width:${v}%;background:${c}"></i></div>`;
 const trialNote='<p class="trial-note">試玩中：進度只留在這個分頁，不會記錄、不上排行榜。<button class="lnk" data-login>登入</button></p>';
-/* 目前進度的下一個還沒過的關：照科目順序找第一本有下一關的。「接著玩」、今日任務「前進」、全島畫面的貓頭鷹都用這一支 */
-function findNext(){for(const r of R)if(r.next){const{u,l}=r.next,x=r.units[u];return{r:r.id,u,l,t:r.name+'・'+x.lv[l],un:x.un,lt:x.keys[l]+' '+x.pin[l]}}return null}
+/* 目前進度的下一個還沒過的關：先帶去這次要考的，沒有才照科目順序（data.js nextRegion）。「接著玩」、今日任務「前進」、全島畫面的貓頭鷹都用這一支 */
+function findNext(){const r=nextRegion(R);if(!r)return null;const{u,l}=r.next,x=r.units[u];return{r:r.id,u,l,t:r.name+'・'+x.lv[l],un:x.un,lt:x.keys[l]+' '+x.pin[l]}}
 function tasksHTML(noStreak){if(!APP.rec())return'';const d=APP.me.today.done,n=findNext(),it=(k,t,s)=>`<li class="${d.includes(k)?'ok':''}"><span>${d.includes(k)?'✅':'⬜'}</span><span><b>${t}</b><small>${s}</small></span></li>`;
   return`<h3>📋 今日任務 ${Math.min(d.length,3)}／3${d.length>=3?'　🎉 3／3 完成！':''}</h3><ul class="tasks">${it('r','複習','卡冊挑一張卡；沒有卡要複習，就把還沒 3 星的關再玩一次')}${it('n','前進',n?'下一關：'+n.t:'目前開放的關都過了！')}${it('f','自選','任選一關打一回合')}</ul>`
    +(APP.me.streak&&!noStreak?`<p>🔥 連續自學 <b>${APP.me.streak}</b> 天<small class="mut">（週末、放假沒玩不會中斷）</small></p>`:'')
@@ -147,7 +147,7 @@ function lvCtx(r,ui,li){const u=r.units[ui],bk=DATA.books[r.book],code=u.codes[l
   return{book:r.book,key:u.keys[li],code,subj:r.id,crumb:`${r.name}區・${u.un}`,title:isCore?coreTitle(u):u.keys[li]+' '+u.lv[li],slots:u.slots[li],
     questions:bk.questions,story:bk.stories.find(s=>s.level===code)||null,islandKeys:u.keys,isl:u.isl,isCore,
     coreLv:virt?u.coreLv:null,slotsOf,src:''}}
-function pLevel(r,ui,li){const u=r.units[ui],m=APP.m(r.book),rec=m.lv[u.keys[li]]||[0,0,0],bk=DATA.books[r.book],isCore=li===u.core,ok=!!bk&&APP.ready,lx=isCore&&u.virt?u.xs:examState(u.sem,u.exam[li]);
+function pLevel(r,ui,li){const u=r.units[ui],m=APP.m(r.book),rec=m.lv[u.keys[li]]||[0,0,0],bk=DATA.books[r.book],isCore=li===u.core,ok=!!bk&&APP.ready,lx=levelExam(u,li);
   if(isCore&&!u.open){panel.innerHTML=`<h2>${coreTitle(u)}</h2><p class="mut">${r.name}・${u.un}</p><p>🔒 這座島其他的關都過關（至少 1 星），島心試煉就會開放。</p><p><b>還差 ${u.left} 關</b></p>
      <p class="mut">島心試煉七盞全金，就能打開這座島的寶箱。</p>`;return}
   const kps=bk?bk.kps.filter(k=>isCore&&u.virt?u.coreLv.includes(k.level):k.level===u.codes[li]):[];

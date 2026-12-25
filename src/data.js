@@ -82,13 +82,20 @@ function buildRegions(){
         best:[],on:[],done:0,total:lvs.length,chest:false,open:false,left:0};setExam(o);return o});
     return{id:T.id,name:esc(subj),subj,zone:T.zone,style:T.style,ang:T.ang,c:T.c,ui:T.ui,gl:T.gl,per:1,
       book:b.code,bookTitle:esc(b.title),units,done:0,total:units.reduce((a,u)=>a+u.total,0)}}).filter(Boolean)}
+/* 某一關的考試狀態；虛擬島心沒有自己的評量欄，看整座島 */
+const levelExam=(u,i)=>u.virt&&i===u.core?u.xs:examState(u.sem,u.exam[i]);
+/* 這一本的下一關（全站只有這一套：貓頭鷹、「接著玩」、今日任務「前進」都看它）；島心還沒開放就先跳過。
+   先挑「這次要考」裡還沒過的；範圍內都過了、行事曆讀不到或沒有下一次考試，就照課次順序（老師 12/25 同意） */
+function nextOfBook(r,lv){const all=[],now=[];r.units.forEach(u=>u.keys.forEach((k,i)=>{if(i===u.core&&!coreOpen(u.isl,lv))return;all.push(k);if(levelExam(u,i)==='now')now.push(k)}));
+  const k=nextLevelKey(now,lv);return k?{k,now:true}:{k:nextLevelKey(all,lv),now:false}}
+/* 全站的下一關在哪一科：先找還有「這次要考」沒過的科，都沒有才照科目順序 */
+const nextRegion=R=>R.find(r=>r.next&&r.next.now)||R.find(r=>r.next)||null;
 /* save＝{題本代碼: decodeSave() 的形狀} */
 function applyProgress(R,save){R.forEach(r=>{const m=save[r.book]||{lv:{}};
   r.units.forEach(u=>{u.best=u.keys.map(k=>(m.lv[k]||[0])[0]);u.on=u.best.map(s=>s>=1);
     u.done=u.on.filter(Boolean).length;u.chest=chestOpen(u.isl,m.lv);u.open=coreOpen(u.isl,m.lv);u.left=coreLeft(u.isl,m.lv)});
   r.done=r.units.reduce((a,u)=>a+u.done,0);
-  /* 這一科的下一關（全站只有這一套，地圖的貓頭鷹、「接著玩」、今日任務都看它）；島心還沒開放就先跳過 */
-  r.next=null;const k=nextLevelKey(r.units.flatMap(u=>u.keys.filter((_,i)=>i!==u.core||u.open)),m.lv);
-  if(k)for(let u=0;u<r.units.length;u++){const l=r.units[u].keys.indexOf(k);if(l>=0){r.next={u,l};break}}})}
+  r.next=null;const{k,now}=nextOfBook(r,m.lv);
+  if(k)for(let u=0;u<r.units.length;u++){const l=r.units[u].keys.indexOf(k);if(l>=0){r.next={u,l,now};break}}})}
 /* 行事曆比地圖晚到時補上考試狀態 */
 function applyExams(R){R.forEach(r=>r.units.forEach(setExam))}
