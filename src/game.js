@@ -9,7 +9,7 @@ const OWL=`<svg viewBox="0 0 120 130" aria-hidden="true"><ellipse cx="60" cy="12
 let AC,snd=true;
 try{snd=localStorage.getItem('so-sfx')!=='0'}catch(e){}
 function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback';AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC}
-function setSnd(v){snd=v;try{localStorage.setItem('so-sfx',v?'1':'0')}catch(e){}document.querySelectorAll('.snd,#sndmap').forEach(b=>{b.textContent=b.id==='sndmap'?(snd?'🔊 音效：開':'🔇 音效：關'):(snd?'🔊':'🔇');b.setAttribute('aria-pressed',snd)});if(snd){unlock();MUS.sfx('ok')}}
+function setSnd(v){snd=v;try{localStorage.setItem('so-sfx',v?'1':'0')}catch(e){}document.querySelectorAll('.snd,#sndmap').forEach(b=>{b.textContent=snd?'🔊':'🔇';b.setAttribute('aria-pressed',snd)});if(snd){unlock();MUS.sfx('ok')}}
 const sfx=k=>{if(snd)MUS.sfx(k)};
 
 /* ---------- 狀態 ---------- */
@@ -174,4 +174,4 @@ S.onclick=e=>{if(S.querySelector('[data-tw]'))return; /* 百鍊之塔畫面由 t
   ({start,quit:close,hint,confirm,next(){st.n++;nextQ()},cards(){giveCards(st.wrong)},retry,flip,snd(){setSnd(!snd)}})[a.dataset.act]?.()};
 document.addEventListener('keydown',e=>{if($('#g8play').hidden||S.querySelector('.ov')||S.querySelector('[data-tw]'))return;if(/^[1-4]$/.test(e.key)&&S.querySelector('.gopt'))pick(+e.key-1);else if(e.key==='Enter'&&$('#gobtn')&&!$('#gobtn').disabled){e.preventDefault();$('#gobtn').click()}});
 
-return{open,openCard,close,setSnd,unlock,sfx,confetti,get snd(){return snd}}})();
+return{open,openCard,close,setLabel:()=>{const b=$('#sndmap');b.textContent=snd?'🔊':'🔇';b.setAttribute('aria-pressed',snd)},setSnd,unlock,sfx,confetti,get snd(){return snd}}})();

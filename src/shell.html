@@ -8,26 +8,35 @@
 <style>/*CSS*/</style>
 </head>
 <body>
-<header>
-  <h1>🌌 自學星圖</h1>
-  <span class="mode" id="mode">試玩中，不會記錄</span>
-  <button class="btn ghost acct" id="acct" hidden>登入</button>
-</header>
-<nav role="tablist">
-  <button role="tab" aria-selected="true" data-tab="t1">🗺️ 星圖</button>
-  <button role="tab" aria-selected="false" data-tab="t4">🏆 排行榜</button>
-</nav>
-<p id="loading">題本載入中…</p>
-<main>
-<section id="t1" class="on">
-  <div class="wrap">
-    <div class="map"><div class="crumb" id="crumb"></div><div id="stage" hidden><canvas id="gl" aria-label="3D 自學星圖：拖曳旋轉、滾輪或雙指縮放"></canvas><div id="pins"></div><div id="fps"></div><div id="tip">拖曳旋轉・滾輪或雙指縮放・點標籤進入</div><div id="lg" hidden><div><b style="background:#c9cbd6"></b>內圈・紅旗＝期中評量考過（複習用）</div><div><b style="background:#f0a12a"></b>外圈＝期末評量範圍</div></div></div><div id="sz" hidden></div><svg id="svg" viewBox="0 0 1000 660" role="img" aria-label="自學星圖地圖"></svg></div>
-    <aside class="panel" id="panel"></aside>
-  </div>
+<section id="t1">
+  <div id="stage"><canvas id="gl" aria-label="自學星圖 3D 地圖：拖曳移動、滾輪或雙指縮放、點名牌進入"></canvas><div id="pins"></div></div>
+  <div id="flat" hidden><svg id="svg" viewBox="0 0 1000 660" role="img" aria-label="自學星圖平面地圖"></svg></div>
+  <div id="load"><b>自學星圖</b><span id="loading" role="status">正在種樹、點燈籠…</span><div class="pg"><i></i></div></div>
+  <script>/* 開場圖＝當季那一張，只下載一張；月份分法和 rules.mjs 的 season() 同一套（test/map3d.test.mjs 逐月比對） */
+  (function(){var q=new URLSearchParams(location.search),m=+new Date(Date.now()+288e5).toISOString().slice(5,7),s=m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter',k=q.get('season'),l=document.getElementById('load'),f=null;
+  if(/^(spring|summer|autumn|winter)$/.test(k))s=k;try{f=localStorage.getItem('so-map')}catch(e){}
+  if(q.get('map')==='flat'||(f==='"flat"'&&q.get('map')!=='3d')||matchMedia('(prefers-reduced-motion: reduce)').matches)l.className='plain';else l.style.backgroundImage='url(/*UP*/assets/poster-'+s+'.webp)';
+  /* 主程式還在準備時就先去抓目錄、行事曆、設定檔；getJSON() 會接手用 */
+  var P=window.PRE={};if(!q.get('data'))['index.json','../calendar.json','../site-config.json'].forEach(function(n){var u='/*UP*/../class-website/data/study-orbit/'+n;P[u]=fetch(u,{cache:'no-cache'}).catch(function(){return null})})})()</script>
+  <header id="top">
+    <div class="brand"><b>自學星圖</b><nav id="crumb" aria-label="目前位置"></nav></div>
+    <div class="tools">
+      <div class="seg wide" data-seg="season" role="group" aria-label="季節"></div><div class="seg wide" data-seg="time" role="group" aria-label="時間"></div>
+      <div class="seg"><button id="acct" hidden>登入</button><button id="rankBtn" aria-label="排行榜">🏆<span> 排行榜</span></button><button id="sndmap" aria-label="音效開關">🔊</button><button id="gear" aria-label="設定" aria-expanded="false">⚙️</button></div>
+      <span class="mode" id="mode" role="status" hidden></span>
+    </div>
+  </header>
+  <aside id="panel" hidden></aside>
+  <div id="go" hidden><button id="next" hidden></button><button id="today" hidden></button></div>
+  <nav id="dock" aria-label="快速前往"></nav>
+  <div id="set" class="pop" role="dialog" aria-label="設定" hidden></div>
+  <div id="who" class="pop" role="dialog" aria-label="帳號" hidden></div>
+  <div id="ask" class="pop" role="alertdialog" aria-label="提示" hidden></div>
+  <div id="toast" role="status" hidden></div>
 </section>
-<section id="t4"><div id="lb"></div></section>
-</main>
+<section id="t4" role="dialog" aria-label="排行榜" hidden><div class="t4in"><div class="t4h"><h2>🏆 排行榜</h2><button class="btn ghost" id="rankX">✕ 回地圖</button></div><div id="lb"></div></div></section>
 <div id="g8play" class="g8" hidden><div class="stage"><div id="scene" aria-live="polite"></div></div></div>
-<script>/*JS*/</script>
+<script type="text/plain" id="js">/*JS*/</script>
+<script>/* 先讓開場圖畫出來，再執行主程式；在背景分頁等不到畫面更新，0.4 秒後照樣開始 */(function(){var ok=0,go=function(){if(ok)return;ok=1;var s=document.createElement('script');s.textContent=document.getElementById('js').textContent;document.body.append(s)};requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,400)})()</script>
 </body>
 </html>

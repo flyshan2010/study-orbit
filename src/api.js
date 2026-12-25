@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const API={url:'',dev:'',q:[],mid:{},busy:false,timer:null,fails:0,err:'',online:true,rk:{scope:'all',metric:'stars'},
   key(k,b){return'so-'+k+'-'+APP.me.seat+(b?'-'+b:'')},
   /* 開機：讀代理網址、載具碼、登入狀態 */
-  async init(){try{const c=await getJSON(DATA_BASE+'../site-config.json'),u=String(c.updateProxyUrl||'');
+  async init(){this.tried=true;try{const c=await getJSON(DATA_BASE+'../site-config.json'),u=String(c.updateProxyUrl||'');
       if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))this.url=u}catch(e){}
     let d=LS.get('so-dev');if(!/^[A-Za-z0-9]{8}$/.test(d||'')){d=Array.from({length:8},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');LS.set('so-dev',d)}this.dev=d;
     const a=LS.get('so-auth');
@@ -90,13 +90,16 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 addEventListener('pagehide',()=>API.beacon());
 addEventListener('online',()=>API.flush(true));
 
-/* ---------- 標頭：模式、待上傳、登入／登出 ---------- */
-function acctUI(){const m=$('#mode'),b=$('#acct');if(!m||!b)return;
-  if(!APP.me){m.textContent=API.url?'試玩中，不會記錄':'試玩中（連不到伺服器）';m.className='mode';b.textContent='登入';b.hidden=!API.url;b.onclick=loginDlg;return}
-  const n=API.q.length;
-  m.textContent=APP.paused?'暫停中：只能試玩、不會記錄':!APP.me.token?`${seatTxt(APP.me.seat)}・請重新登入`:API.err?`${seatTxt(APP.me.seat)}・${API.err}`:n?`${seatTxt(APP.me.seat)}・待上傳 ${n} 筆${API.online?'':'（離線）'}`:`${seatTxt(APP.me.seat)}・已記錄`;
-  m.className='mode'+(APP.paused||API.err||!APP.me.token?'':' in');
-  if(!APP.me.token){b.textContent='重新登入';b.onclick=loginDlg}else{b.textContent='登出';b.onclick=()=>API.logout()}b.hidden=false}
+/* ---------- 工具列：座號鈕（點開看狀態、登出）、下方的模式與待上傳 ---------- */
+function acctUI(){const m=$('#mode'),b=$('#acct'),w=$('#who');if(!m||!b)return;const say=(t,c)=>{m.textContent=t;m.className='mode'+(c||'');m.hidden=!t};
+  if(!APP.me){say(API.url?'試玩中，不會記錄':API.tried?'試玩中（連不到伺服器）':'');b.textContent='登入';b.hidden=!API.url;b.onclick=loginDlg;w.hidden=true;return}
+  const n=API.q.length,bad=APP.paused||API.err||!APP.me.token,
+    st=APP.paused?'暫停中：只能試玩、不會記錄':!APP.me.token?'請重新登入':API.err?API.err:n?`待上傳 ${n} 筆${API.online?'':'（離線）'}`:'';
+  say(st,bad?'':' in'); /* 一切正常就不佔畫面，點座號看得到「已記錄」 */
+  b.hidden=false;
+  if(!APP.me.token){b.textContent='重新登入';b.onclick=loginDlg;w.hidden=true;return}
+  b.textContent=seatTxt(APP.me.seat);w.innerHTML=`<h2>${seatTxt(APP.me.seat)}</h2><p>${esc(st||'作答都已記錄')}</p><button class="btn ghost" id="out">登出</button>`;
+  $('#out').onclick=()=>API.logout();b.onclick=()=>pop('who',w.hidden)}
 
 /* 座號顯示：901–954＝體驗帳號（自己的座號＋體驗碼登入，代理 v2.25），畫面寫「體驗 N 號」 */
 function seatTxt(s){s=Number(s);return s>900?`體驗 ${s-900} 號`:`${s} 號`}

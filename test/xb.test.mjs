@@ -77,20 +77,19 @@ test("塔 xb 階：前台用的題池和層數（第 1 層可出 10 題）", { s
   assert.match(src("tower.js"), /TOWER_STAIRS=\['ch','ma','so','xb'\]/);
 });
 
-test("地圖六區：六科平均 60 度、區碼不重複；各區用到的景物 2D、3D 都畫得出來", () => {
+test("地圖六區：六科平均 60 度、區碼不重複；平面地圖用到的景物都畫得出來（3D 見 map3d.test.mjs）", () => {
   const d = src("data.js"), m = src("map.js");
   const subj = JSON.parse(/const SUBJ_ORDER=(\[[^\]]*\])/.exec(d)[1].replace(/'/g, '"'));
   assert.deepEqual(subj, ["國語", "數學", "社會", "自然", "英語", "校本"]);
-  const rows = [...d.matchAll(/^ '([^']+)':\{id:'(\w+)',zone:'([^']+)'.*?ang:(-?\d+).*?gl:(\[[^\]]*\]),lm:(\[[^\]]*\])/gm)];
+  const rows = [...d.matchAll(/^ '([^']+)':\{id:'(\w+)',ui:'#\w{6}',zone:'([^']+)'.*?ang:(-?\d+).*?gl:(\[[^\]]*\]),lm:(\[[^\]]*\])/gm)];
   assert.equal(rows.length, 6);
   assert.deepEqual(rows.map((r) => r[1]), subj);
   assert.deepEqual(rows.map((r) => Number(r[4])), [-90, -30, 30, 90, 150, 210]);
   assert.equal(new Set(rows.map((r) => r[2])).size, 6);
   assert.equal(rows[5][2], "xb"); assert.equal(rows[5][3], "校園學苑");
   const gl = new Set([...m.slice(m.indexOf("const GL={"), m.indexOf("};", m.indexOf("const GL={"))).matchAll(/^(\w+):c=>/gm)].map((x) => x[1]));
-  const prS = m.indexOf("const PR={"), pr = new Set([...m.slice(prS, m.indexOf("\n};", prS)).matchAll(/^\s+(\w+):\(g,c\)=>/gm)].map((x) => x[1]));
   for (const r of rows) for (const k of JSON.parse((r[5] + r[6]).replace("][", ",").replace(/'/g, '"'))) {
-    assert.ok(gl.has(k), `2D 沒有景物 ${k}（${r[1]}）`); assert.ok(pr.has(k), `3D 沒有景物 ${k}（${r[1]}）`);
+    assert.ok(gl.has(k), `2D 沒有景物 ${k}（${r[1]}）`);
   }
 });
 
@@ -98,7 +97,7 @@ test("前台程式：是非題兩鈕、看圖題讀 lessons 圖片、島標四�
   const g = src("game.js"), d = src("data.js"), a = src("app.js");
   assert.match(g, /q\.type==='是非'\?tfHTML\(\)/);
   assert.match(g, /q\.materialType==='圖片'/);
-  assert.match(d, /return '\.\.\/lessons\/study-orbit\/'/);
+  assert.match(d, /return UP\+'\.\.\/lessons\/study-orbit\/'/);
   assert.match(a, /\/\^期\[中末\]\$\/\.test\(u\.exam\[li\]\)/);
   assert.ok(!/LETTER\[st\.sel\]/.test(g), "選項代表的字一律用 optKey");
 });

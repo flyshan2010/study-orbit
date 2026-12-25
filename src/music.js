@@ -133,5 +133,4 @@ return{TH,sfx,zone,set,lift,toggle:()=>set(!on),duck:v=>{if(duck!==v){duck=v;app
    sc.querySelectorAll('.snd').forEach(b=>{const n=b.nextElementSibling;if(n&&n.classList.contains('musb'))return;const m=document.createElement('button');m.className='musb';m.textContent='🎵';m.setAttribute('aria-label','背景音樂開關');m.onclick=e=>{e.stopPropagation();MUS.toggle()};b.after(m)});MUS.sync()};
  new MutationObserver(watch).observe(sc,{childList:true,subtree:true});
  new MutationObserver(watch).observe(play,{attributes:true,attributeFilter:['hidden']});
- const b=document.createElement('button');b.id='musmap';b.setAttribute('aria-label','背景音樂開關');b.style.cssText='position:fixed;right:16px;bottom:66px;z-index:40;font:inherit;font-size:16px;font-weight:700;padding:10px 16px;border-radius:999px;border:2px solid #ffffff55;background:#0b1030cc;color:#fff;cursor:pointer';b.onclick=()=>MUS.toggle();document.body.append(b);MUS.sync();
 })();
