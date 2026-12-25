@@ -174,7 +174,9 @@ function drawNav(){const dock=$('#dock'),it=dockItems(R,TWR.on()?TWR.sum():null)
 let pressing=false,due=false;
 addEventListener('pointerdown',()=>{pressing=true},true);
 for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>{pressing=false;if(due){due=false;refresh()}},80),true);
-function refresh(){if(!BOOTED)return;if(pressing){due=true;return}go(view,true)}
+/* 題本一本一本到：150 毫秒內的合併成一次重畫，不跟 3D 準備搶時間 */
+let soonT=0;function refreshSoon(){clearTimeout(soonT);soonT=setTimeout(refresh,150)}
+function refresh(){if(!BOOTED)return;clearTimeout(soonT);if(pressing){due=true;return}go(view,true)}
 
 /* ---------- 小提示、詢問、浮窗 ---------- */
 let toastT=0;function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}

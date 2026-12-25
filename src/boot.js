@@ -20,7 +20,7 @@ const MAP=(()=>{const q=new URLSearchParams(location.search),k=q.get('map'),load
       const t=(n,d)=>q.has(n)?Number(q.get(n)):d; /* 檢查用：?q=0 固定清晰度、?intro=0 不播開場 */
       const ok=await MAP3D.init({canvas:$('#gl'),pins:$('#pins'),regions:R,next:findNext(),season:M.season,time:M.time,tower:TWR.on(),q:t('q'),intro:t('intro')!==0,
         onGo:v=>go(v),onProgress:p=>{const i=load.querySelector('i');if(i)i.style.transform=`scaleX(${Math.max(.03,p).toFixed(3)})`},onSlow:M.slow,onLost:M.onLost});
-      state=ok?'ok':'bad';if(ok){M.update();load.classList.add('off');setTimeout(()=>load.hidden=true,500)}
+      state=ok?'ok':'bad';if(ok){load.classList.add('off');setTimeout(()=>{load.hidden=true;M.update()},500)} /* 準備期間的進度變動已經即時套用，這次只是保險，等畫面出來再做 */
       else if(!M.flat){lost='';M.flat=true;M.apply();toast('這台載具開不了 3D 地圖，改用平面地圖，闖關照常。')}},
     apply(){$('#t1').classList.toggle('flat',M.flat);$('#stage').hidden=M.flat;$('#flat').hidden=!M.flat;if(M.flat)load.hidden=true;M.sync();
       if(M.flat){go(view,true);const f=$('#flat');f.scrollLeft=(f.scrollWidth-f.clientWidth)/2}
@@ -51,7 +51,7 @@ async function boot(){const msg=$('#loading');G8.setLabel();addEventListener('po
     /* 登入狀態與存檔 → 補上進度 → 向伺服器拉最新的 */
     me.then(()=>{APP.restore();APP.ready=true;APP.afterPlay();acctUI();API.start()});
     /* 用得到的那幾本題目；一本讀不到只影響那一科 */
-    for(const c of new Set(R.map(r=>r.book)))loadBook(c).catch(e=>console.warn(e)).then(refresh);
+    for(const c of new Set(R.map(r=>r.book)))loadBook(c).catch(e=>console.warn(e)).then(refreshSoon);
     await MAP.start()}
   catch(e){console.error(e);$('#load').hidden=false;$('#load').className='plain';msg.innerHTML='題本讀不到，請檢查網路後<button class="btn" onclick="location.reload()">重新整理</button>'}}
 boot();
