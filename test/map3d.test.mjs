@@ -144,3 +144,6 @@ test("考試狀態不只靠顏色：四種都有圖示與文字，三個底色�
   for (const k of ["now", "done", "later", "none"]) assert.ok(D.EXAM[k][0] && D.EXAM[k][1]);
   const c = [...src("map.css").matchAll(/#t1 \.x-(\w+)\{--xb:(#\w+)/g)].map((m) => m[2]); assert.equal(c.length, 4); assert.equal(new Set(c).size, 4);
 });
+test("手機深色模式：頁面宣告只用淺色，瀏覽器不自動改色", () => {
+  assert.match(src("shell.html"), /<meta name="color-scheme" content="only light">/); assert.match(src("style.css"), /:root\{color-scheme:only light\}/);
+});
